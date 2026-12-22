@@ -90,10 +90,10 @@ func TestNewProblems_SignalRenamedOnOneSide(t *testing.T) {
 	for _, p := range after.NewProblems(before) {
 		text += p.Symbol + ": " + p.Message + "\n"
 	}
-	if !strings.Contains(text, `handler.H.Create: signal "paid" is no longer sent here, but workflows.Other still awaits it`) {
+	if !strings.Contains(text, `handler.H.Create: signal "paid" is no longer sent here, but workflows.Other (workflows/other.go:5) still awaits it`) {
 		t.Errorf("problems:\n%s", text)
 	}
-	if !strings.Contains(text, `workflows.Order: signal "paid" is no longer awaited here, but workflows.Resend still sends it`) {
+	if !strings.Contains(text, `workflows.Order: signal "paid" is no longer awaited here, but workflows.Resend (workflows/other.go:7) still sends it`) {
 		t.Errorf("problems:\n%s", text)
 	}
 }

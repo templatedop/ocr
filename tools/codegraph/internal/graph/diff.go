@@ -110,7 +110,7 @@ func splitChannels(what string, before, after map[string]*Channel) []Problem {
 			for _, s := range old {
 				if !slices.Contains(kept, s.Symbol) {
 					out = append(out, Problem{s, fmt.Sprintf("%s %q is no longer %s here, but %s still %s it",
-						what, name, did, strings.Join(symbolsOf(other), ", "), still)})
+						what, name, did, placesOf(other), still)})
 				}
 			}
 		}
@@ -118,6 +118,18 @@ func splitChannels(what string, before, after map[string]*Channel) []Problem {
 		report(before[name].Receivers, now.Receivers, now.Senders, "awaited", "sends")
 	}
 	return out
+}
+
+// placesOf names each declaration once, with the first place in it.
+func placesOf(sites []Site) string {
+	var seen, out []string
+	for _, s := range sites {
+		if !slices.Contains(seen, s.Symbol) {
+			seen = append(seen, s.Symbol)
+			out = append(out, fmt.Sprintf("%s (%s:%d)", s.Symbol, s.File, s.Line))
+		}
+	}
+	return strings.Join(out, ", ")
 }
 
 func symbolsOf(sites []Site) []string {
