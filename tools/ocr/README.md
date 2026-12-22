@@ -1,0 +1,31 @@
+# Improved OCR
+
+`ocr-improvements.patch` changes [alibaba/open-code-review](https://github.com/alibaba/open-code-review) (Apache-2.0)
+at commit `f1cdcb96`. Build it with `sh tools/ocr/build.sh`.
+
+## What changed
+
+| # | Before | Now |
+| --- | --- | --- |
+| 1 | Only the `reasoning_content` field was read | `reasoning`, which current vLLM sends, is read too |
+| 2 | A reply cut off at the output limit was repeated unchanged, then the file was dropped | The limit is doubled if there is room, the model is asked for a short reply, and it gets a last round to submit findings |
+| 3 | A failed file stayed failed | Failed files get a second pass at the end, with half the workers |
+| 4 | Failed files counted as reviewed | `coverage` in the JSON and a line in the text output; `--fail-on-incomplete` |
+| 5 | The history summary lost the findings already submitted | Tool calls are part of the history |
+| 6 | A finding that was cut off vanished without a word | The model is asked for one finding per call; if that fails, there is a warning and the file is tried again |
+| 7 | An unreadable rule file meant OCR's own rules, with a warning | The run stops |
+| 8 | A scan had no check of its findings | Findings that the file itself disproves are removed; `--no-filter` turns this off |
+| 9 | A panic in one file ended the scan | It fails that file only |
+| 10 | Each batch waited for its slowest file | One queue; finished files are saved at once for `--resume` |
+| 11 | The line finder got an empty diff in a scan | It gets the file |
+| 12 | A review that stopped early counted as done on resume | It is reviewed again, with a `partial_review` warning |
+
+Also new: `--rules-only` (scan and review) reports only what breaks your own rules, `--skip-generated` (scan) leaves out
+generated files, and long messages are counted in tokens once instead of every round.
+
+## Suggested scan
+
+    ocr scan --rules-only --skip-generated --no-plan --no-summary --fail-on-incomplete \
+      --concurrency 2 --max-tokens 160000 --format json --output result.json
+
+The finding check adds one request for each file that has findings.
