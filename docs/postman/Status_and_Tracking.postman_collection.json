@@ -1,0 +1,504 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Status and Tracking",
+    "_postman_id": "898f2efc-b7a3-5049-862a-35181969ac4d",
+    "description": "Scenario: Status and Tracking. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET List Policy Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/policy/{{policy_number}}/requests?request_type=<request_type>&status=<status>&page=1&page_size=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "policy",
+            "{{policy_number}}",
+            "requests"
+          ],
+          "variable": [
+            {
+              "key": "policy_number",
+              "value": "{{policy_number}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "request_type",
+              "value": "<request_type>",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List Policy Requests"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Request Detail by Ticket Number",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/ticket/{{ticket_number}}?include_documents=False&include_audit=False",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "ticket",
+            "{{ticket_number}}"
+          ],
+          "variable": [
+            {
+              "key": "ticket_number",
+              "value": "{{ticket_number}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "include_documents",
+              "value": "False",
+              "disabled": true
+            },
+            {
+              "key": "include_audit",
+              "value": "False",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Get Request Detail by Ticket Number"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Letter Generation Data by Ticket Number",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/ticket/{{ticket_number}}/letter",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "ticket",
+            "{{ticket_number}}",
+            "letter"
+          ],
+          "variable": [
+            {
+              "key": "ticket_number",
+              "value": "{{ticket_number}}"
+            }
+          ]
+        },
+        "description": "Get Letter Generation Data by Ticket Number"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Request Detail",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/{{request_id}}?include_documents=False&include_audit=False",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "{{request_id}}"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "include_documents",
+              "value": "False",
+              "disabled": true
+            },
+            {
+              "key": "include_audit",
+              "value": "False",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Get Request Detail"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Request Documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/{{request_id}}/documents",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "{{request_id}}",
+            "documents"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Get Request Documents"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Receipt PDF",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/{{request_id}}/receipt",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "{{request_id}}",
+            "receipt"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Get Receipt PDF"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Request Timeline",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/requests/{{request_id}}/timeline",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "requests",
+            "{{request_id}}",
+            "timeline"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Get Request Timeline"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/{{customer_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "{{customer_id}}"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Customer by ID"
+      },
+      "response": []
+    },
+    {
+      "name": "GET List Customer Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/{{customer_id}}/requests?request_type=<request_type>&status=<status>&page=1&page_size=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "{{customer_id}}",
+            "requests"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "request_type",
+              "value": "<request_type>",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List Customer Requests"
+      },
+      "response": []
+    },
+    {
+      "name": "GET List HO Office Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/ho-office/{{ho_office_id}}/requests?status=<status>&request_type=<request_type>&page=1&page_size=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "ho-office",
+            "{{ho_office_id}}",
+            "requests"
+          ],
+          "variable": [
+            {
+              "key": "ho_office_id",
+              "value": "{{ho_office_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            },
+            {
+              "key": "request_type",
+              "value": "<request_type>",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List HO Office Requests"
+      },
+      "response": []
+    },
+    {
+      "name": "GET List Office Requests",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/office/{{office_id}}/requests?status=<status>&request_type=<request_type>&page=1&page_size=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "office",
+            "{{office_id}}",
+            "requests"
+          ],
+          "variable": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            },
+            {
+              "key": "request_type",
+              "value": "<request_type>",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List Office Requests"
+      },
+      "response": []
+    },
+    {
+      "name": "POST List HO Office Requests By Role",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/ho-office/requests",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "ho-office",
+            "requests"
+          ],
+          "variable": []
+        },
+        "description": "List HO Office Requests By Role",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"office_id\": {{office_id}},\n  \"page\": 1,\n  \"page_size\": 1,\n  \"request_type\": \"<request_type>\",\n  \"rolename\": [\n    \"<rolename>\"\n  ],\n  \"status\": \"<status>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

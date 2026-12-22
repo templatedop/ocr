@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Aadhaar OTP",
+    "_postman_id": "5372e4c2-7491-5ce2-aa7c-303a3f5c5c58",
+    "description": "Scenario: Aadhaar OTP. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Generate Aadhaar OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/aadhaar/otp-gen",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "aadhaar",
+            "otp-gen"
+          ],
+          "variable": []
+        },
+        "description": "Generate Aadhaar OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uid\": \"<uid>\",\n  \"uidType\": \"<uidType>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Aadhaar OTP (eKYC)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/aadhaar/otp-kyc",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "aadhaar",
+            "otp-kyc"
+          ],
+          "variable": []
+        },
+        "description": "Verify Aadhaar OTP (eKYC)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"consent\": false,\n  \"consentText\": \"<consentText>\",\n  \"otp\": \"<otp>\",\n  \"txn\": \"<txn>\",\n  \"uid\": \"<uid>\",\n  \"uidType\": \"<uidType>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Generate Aadhaar OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/aadhaar/otp-gen",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "aadhaar",
+            "otp-gen"
+          ],
+          "variable": []
+        },
+        "description": "Generate Aadhaar OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"uid\": \"<uid>\",\n  \"uidType\": \"<uidType>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Aadhaar OTP (eKYC)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/aadhaar/otp-kyc",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "aadhaar",
+            "otp-kyc"
+          ],
+          "variable": []
+        },
+        "description": "Verify Aadhaar OTP (eKYC)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"consent\": false,\n  \"consentText\": \"<consentText>\",\n  \"otp\": \"<otp>\",\n  \"txn\": \"<txn>\",\n  \"uid\": \"<uid>\",\n  \"uidType\": \"<uidType>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

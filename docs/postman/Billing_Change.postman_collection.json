@@ -1,0 +1,189 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Billing Change",
+    "_postman_id": "2551bbbb-b521-5fd7-9407-aae13e155ea7",
+    "description": "Scenario: Billing Change. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Initiate Billing Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/billing-change/initiate?created_by={{uploader}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "billing-change",
+            "initiate"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "created_by",
+              "value": "{{uploader}}",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Initiate Billing Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"change_type\": \"<change_type>\",\n  \"channel\": \"Portal\",\n  \"cpc_office_id\": 1,\n  \"created_by\": {{uploader}},\n  \"customer_id\": {{customer_id}},\n  \"employee_id\": 1,\n  \"employer_code\": \"<employer_code>\",\n  \"group_code\": \"<group_code>\",\n  \"indexing_office_id\": 1,\n  \"organization_name\": \"<organization_name>\",\n  \"pincode\": \"<pincode>\",\n  \"policy_number\": \"<policy_number>\",\n  \"remarks\": \"<remarks>\",\n  \"requested_frequency\": \"<requested_frequency>\",\n  \"requested_method\": \"<requested_method>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Confirm Billing Change OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/billing-change/{{request_id}}/confirm",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "billing-change",
+            "{{request_id}}",
+            "confirm"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Confirm Billing Change OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Billing Change Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/billing-change/{{request_id}}/status",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "billing-change",
+            "{{request_id}}",
+            "status"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Billing Change Status"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

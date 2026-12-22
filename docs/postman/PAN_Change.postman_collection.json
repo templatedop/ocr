@@ -1,0 +1,331 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - PAN Change",
+    "_postman_id": "400ae8d7-9d5d-53d3-b5e6-3e14e1ca7319",
+    "description": "Scenario: PAN Change. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Initiate Manual PAN Change",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/pan-change/initiate",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "pan-change",
+            "initiate"
+          ],
+          "variable": []
+        },
+        "description": "Initiate Manual PAN Change",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "policy_number",
+              "value": "<policy_number>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_pan",
+              "value": "ABCDE1234F",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "channel",
+              "value": "IMS",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "created_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "PAN_CARD",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PUT PAN Change Data Entry",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/pan-change/{{request_id}}/data-entry",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "pan-change",
+            "{{request_id}}",
+            "data-entry"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "PAN Change Data Entry",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "PAN_CARD",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_pan",
+              "value": "ABCDE1234F",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "missing_documents",
+              "value": "['<missing_documents>']",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "remarks",
+              "value": "<remarks>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST QC Review PAN Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/pan-change/{{request_id}}/qc-review",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "pan-change",
+            "{{request_id}}",
+            "qc-review"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "QC Review PAN Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"FORWARD\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"remarks\": \"<remarks>\",\n  \"reviewed_by\": {{qc_user}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Approve PAN Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/pan-change/{{request_id}}/approve",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "pan-change",
+            "{{request_id}}",
+            "approve"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Approve PAN Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved_by\": {{approver}},\n  \"decision\": \"APPROVE\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"rejection_reason\": \"<rejection_reason>\",\n  \"remarks\": \"<remarks>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

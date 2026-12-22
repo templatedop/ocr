@@ -1,0 +1,397 @@
+# curl commands for the customer edit APIs (case IDs match the test Sheet).
+# Replace <C1>, <C2>, ... with real customer IDs/values from the Sheet's Test data tab.
+# Aadhaar/PAN values here were generated at random so success cases don't hit the duplicate check.
+
+### G-01  customer_id missing (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"is_dob_editable":true,"ekyc_flag":"false","updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-01  customer_id missing (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"is_dob_editable":true,"ekyc_flag":"false","updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-02  customer_id not numeric (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"abc","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-02  customer_id not numeric (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"abc","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-03a  customer_id zero (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"0","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-03a  customer_id zero (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"0","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-03b  customer_id negative (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"-5","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-03b  customer_id negative (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"-5","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-04  is_dob_editable missing (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-04  is_dob_editable missing (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-05  updated_by blank (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"","edited_name":"Ravi Kumar Reddy"}'
+
+### G-05  updated_by blank (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"","edited_mobile":"9876543210"}'
+
+### G-06  updated_by not numeric (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"abc","edited_name":"Ravi Kumar Reddy"}'
+
+### G-06  updated_by not numeric (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"abc","edited_mobile":"9876543210"}'
+
+### G-07  customer does not exist (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"999999999","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-07  customer does not exist (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"999999999","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-08  malformed JSON (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id": "1", "is_dob_editable": tru'
+
+### G-08  malformed JSON (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id": "1", "is_dob_editable": tru'
+
+### G-10  non-eKYC, is_dob_editable=false (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"ekyc_flag":"false","updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-10  non-eKYC, is_dob_editable=false (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"ekyc_flag":"false","updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-11  eKYC, is_dob_editable=false (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":false,"ekyc_flag":"true","updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-11  eKYC, is_dob_editable=false (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":false,"ekyc_flag":"true","updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-12  flag false and no fields (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"updated_by":"1"}'
+
+### G-12  flag false and no fields (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"updated_by":"1"}'
+
+### G-13  flag false, invalid DOB not validated
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"edited_dob":"abc","updated_by":"1"}'
+
+### G-13  flag false, invalid mobile not validated
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"edited_mobile":"123","updated_by":"1"}'
+
+### G-14  no fields sent (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"1"}'
+
+### G-14  no fields sent (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"updated_by":"1"}'
+
+### G-15  spaces-only values (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"   ","edited_pan":"   ","updated_by":"1"}'
+
+### G-15  spaces-only values (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"   ","edited_email":"   ","updated_by":"1"}'
+
+### G-17  Policy Issue says not editable (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C6>","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-17  Policy Issue says not editable (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C6>","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-18  Policy Issue says no, invalid DOB
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C6>","is_dob_editable":true,"edited_dob":"abc","updated_by":"1"}'
+
+### G-18  Policy Issue says no, invalid mobile
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C6>","is_dob_editable":true,"edited_mobile":"123","updated_by":"1"}'
+
+### G-22  customer with no proposal in Policy Issue (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<NOPROP>","is_dob_editable":true,"updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-22  customer with no proposal in Policy Issue (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<NOPROP>","is_dob_editable":true,"updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-23  Policy Issue answers for another customer_id
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"10115678","is_dob_editable":true,"edited_name":"Ravi Kumar","updated_by":"1"}'
+
+### G-24  ekyc_flag true for non-eKYC
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"true","edited_name":"Ravi Kumar Reddy","updated_by":"1"}'
+
+### G-24  ekyc_flag true for non-eKYC
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"true","edited_mobile":"9876543210","updated_by":"1"}'
+
+### G-25  ekyc_flag false for eKYC: name ignored, PAN saved
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"ekyc_flag":"false","edited_name":"Changed Name","edited_pan":"NHUOQ6938O","updated_by":"1"}'
+
+### G-26  ekyc_flag=Y accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"Y","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=N accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"N","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=1 accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"1","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=0 accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"0","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=yes accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"yes","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=no accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"no","edited_gender":"MALE","updated_by":"1"}'
+
+### G-26  ekyc_flag=TRUE accepted (look for no 'not true or false' warning)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"TRUE","edited_gender":"MALE","updated_by":"1"}'
+
+### G-27  ekyc_flag unrecognised
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"abc","edited_gender":"MALE","updated_by":"1"}'
+
+### G-28  ekyc_flag blank
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"","edited_gender":"MALE","updated_by":"1"}'
+
+### G-29  ekyc mismatch on a not-editable call (editdetails)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"ekyc_flag":"true","updated_by":"1","edited_name":"Ravi Kumar Reddy"}'
+
+### G-29  ekyc mismatch on a not-editable call (editcontact)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":false,"ekyc_flag":"true","updated_by":"1","edited_mobile":"9876543210"}'
+
+### G-35a  back to back: details
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi Kumar Reddy","updated_by":"1"}'
+
+### G-35b  back to back: contact
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"ravi.kumar@example.com","updated_by":"1"}'
+
+### D-01  non-eKYC, all fields
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"false","edited_name":"Ravi Kumar Reddy","edited_dob":"1988-04-15","edited_gender":"MALE","edited_aadhar":"930426322081","edited_pan":"EMIJA1640N","updated_by":"1"}'
+
+### D-02  name only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi Kumar Reddy","updated_by":"1"}'
+
+### D-03  DOB only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_dob":"1988-04-15","updated_by":"1"}'
+
+### D-04  gender lower case
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_gender":"female","updated_by":"1"}'
+
+### D-05  PAN only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_pan":"EMIJA1640N","updated_by":"1"}'
+
+### D-06  Aadhaar only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"930426322081","updated_by":"1"}'
+
+### D-07  one-word name
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi","updated_by":"1"}'
+
+### D-08  two-word name
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi Reddy","updated_by":"1"}'
+
+### D-09  four-word name
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi Kumar Venkata Reddy","updated_by":"1"}'
+
+### D-10  extra spaces in name
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"  Ravi   Kumar  ","updated_by":"1"}'
+
+### D-11  Aadhaar with hyphens
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"9304-2632-2081","updated_by":"1"}'
+
+### D-12  PAN lower case
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_pan":"emija1640n","updated_by":"1"}'
+
+### D-13  customer without identity row
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C3>","is_dob_editable":true,"edited_aadhar":"830588179228","edited_pan":"TMLMY1494I","updated_by":"1"}'
+
+### D-14  same values as D-01 again
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"false","edited_name":"Ravi Kumar Reddy","edited_dob":"1988-04-15","edited_gender":"MALE","edited_aadhar":"930426322081","edited_pan":"EMIJA1640N","updated_by":"1"}'
+
+### D-15  eKYC, PAN only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"ekyc_flag":"true","edited_pan":"NHUOQ6938O","updated_by":"1"}'
+
+### D-16  eKYC, PAN plus others
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"ekyc_flag":"true","edited_pan":"NHUOQ6938O","edited_name":"Changed Name","edited_dob":"1990-01-01","edited_gender":"FEMALE","edited_aadhar":"830588179228","updated_by":"1"}'
+
+### D-17  eKYC, only fields not allowed
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"edited_name":"Changed Name","edited_dob":"1990-01-01","updated_by":"1"}'
+
+### D-18  eKYC, invalid ignored field
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"edited_aadhar":"123","edited_pan":"NHUOQ6938O","updated_by":"1"}'
+
+### D-19  eKYC, other customer's Aadhaar ignored
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"edited_aadhar":"<C5_AADHAAR>","edited_pan":"NHUOQ6938O","updated_by":"1"}'
+
+### D-20  old payload: mobile/email + name
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543210","edited_email":"ravi@example.com","edited_name":"Ravi Kumar Reddy","updated_by":"1"}'
+
+### D-21  old payload: mobile only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543210","updated_by":"1"}'
+
+### D-22  DOB wrong format
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_dob":"15-04-1988","updated_by":"1"}'
+
+### D-23  DOB in the future
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_dob":"2026-12-18","updated_by":"1"}'
+
+### D-24  DOB over 110 years
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_dob":"1900-01-01","updated_by":"1"}'
+
+### D-25  gender short code
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_gender":"M","updated_by":"1"}'
+
+### D-26  invalid Aadhaar 23456789012
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"23456789012","updated_by":"1"}'
+
+### D-26  invalid Aadhaar 123456789012
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"123456789012","updated_by":"1"}'
+
+### D-26  invalid Aadhaar 222222222222
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"222222222222","updated_by":"1"}'
+
+### D-26  invalid Aadhaar 23456789012A
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"23456789012A","updated_by":"1"}'
+
+### D-27a  invalid PAN 12345
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_pan":"12345","updated_by":"1"}'
+
+### D-27b  invalid PAN ABCD1234F
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_pan":"ABCD1234F","updated_by":"1"}'
+
+### D-28  name part over 100 chars
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Ravi aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","updated_by":"1"}'
+
+### D-29  several invalid fields
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_dob":"15-04-1988","edited_gender":"M","edited_pan":"12345","updated_by":"1"}'
+
+### D-30  valid name + invalid PAN (nothing saved)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Should Not Save","edited_pan":"12345","updated_by":"1"}'
+
+### D-31  Aadhaar of another customer
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<C5_AADHAAR>","updated_by":"1"}'
+
+### D-32  PAN of another customer
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_pan":"<C5_PAN>","updated_by":"1"}'
+
+### D-33  Aadhaar and PAN duplicates
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<C5_AADHAAR>","edited_pan":"<C5_PAN>","updated_by":"1"}'
+
+### D-34  duplicate plus other fields
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<C5_AADHAAR>","edited_name":"Should Not Save","edited_dob":"1991-01-01","updated_by":"1"}'
+
+### D-35  own shared Aadhaar again
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C4>","is_dob_editable":true,"edited_aadhar":"<C4_AADHAAR>","updated_by":"1"}'
+
+### D-36  cleared and shared together
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C4>","is_dob_editable":true,"edited_aadhar":"<C4_AADHAAR>","edited_pan":"<C5_PAN>","updated_by":"1"}'
+
+### D-37  Aadhaar held only by a MERGED customer
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<M1_AADHAAR>","updated_by":"1"}'
+
+### D-38  legacy: raw Aadhaar in aadhaar_encrypted
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<L1_AADHAAR>","updated_by":"1"}'
+
+### D-39  legacy: raw Aadhaar in aadhaar_hash
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"<L2_AADHAAR>","updated_by":"1"}'
+
+### D-40  eKYC, PAN duplicate
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"edited_pan":"<C5_PAN>","updated_by":"1"}'
+
+### D-99  restore C1 after the duplicate tests
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editdetails' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_aadhar":"930426322081","edited_pan":"EMIJA1640N","updated_by":"1"}'
+
+### E-01  non-eKYC, mobile and email
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"ekyc_flag":"false","edited_mobile":"9876543210","edited_email":"ravi.kumar@example.com","updated_by":"1"}'
+
+### E-02  mobile only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543211","updated_by":"1"}'
+
+### E-03  email only
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"ravi.k@example.com","updated_by":"1"}'
+
+### E-04  eKYC, no restriction
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C2>","is_dob_editable":true,"ekyc_flag":"true","edited_mobile":"9876543212","edited_email":"ekyc.user@example.com","updated_by":"1"}'
+
+### E-05  customer without contact rows
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C3>","is_dob_editable":true,"edited_mobile":"9876543213","edited_email":"new.contact@example.com","updated_by":"1"}'
+
+### E-06  replace existing mobile
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543214","updated_by":"1"}'
+
+### E-07  same values again
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543214","updated_by":"1"}'
+
+### E-08  spaces around mobile
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":" 9876543215 ","updated_by":"1"}'
+
+### E-09  mobile of another customer
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"<C5_MOBILE>","updated_by":"1"}'
+
+### E-10  email of another customer
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"<C5_EMAIL>","updated_by":"1"}'
+
+### E-11  invalid mobile 5876543210
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"5876543210","updated_by":"1"}'
+
+### E-11  invalid mobile 987654321
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"987654321","updated_by":"1"}'
+
+### E-11  invalid mobile +919876543210
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"+919876543210","updated_by":"1"}'
+
+### E-11  invalid mobile 98765abcde
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"98765abcde","updated_by":"1"}'
+
+### E-12  invalid email abc
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"abc","updated_by":"1"}'
+
+### E-12  invalid email @
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"@","updated_by":"1"}'
+
+### E-12  invalid email aaaaaaaaaaaaaaaaaaaa
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_email":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@example.com","updated_by":"1"}'
+
+### E-13  both invalid
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"123","edited_email":"abc","updated_by":"1"}'
+
+### E-14  valid mobile + invalid email (nothing saved)
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_mobile":"9876543216","edited_email":"abc","updated_by":"1"}'
+
+### E-15  details fields sent to editcontact
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Should Not Save","edited_pan":"ABCDE1234F","edited_mobile":"9876543217","updated_by":"1"}'
+
+### E-16  only details fields sent
+curl -sS -X PUT 'https://training.cept.gov.in/becrmpliportal/v1/policyissue/customer/editcontact' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","is_dob_editable":true,"edited_name":"Should Not Save","updated_by":"1"}'
+
+### M-01  both match
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1988-04-15","gender":"MALE","user_id":"1"}'
+
+### M-02  gender differs
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1988-04-15","gender":"FEMALE","user_id":"1"}'
+
+### M-03  DOB differs
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1999-01-01","gender":"MALE","user_id":"1"}'
+
+### M-04  both differ
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1999-01-01","gender":"OTHER","user_id":"1"}'
+
+### M-05  gender case and spaces
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1988-04-15","gender":" male ","user_id":"1"}'
+
+### M-06  gender short code
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1988-04-15","gender":"M","user_id":"1"}'
+
+### M-07  DOB wrong format
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"15/04/1988","gender":"MALE","user_id":"1"}'
+
+### M-08  unknown customer
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":999999999,"date_of_birth":"1988-04-15","gender":"MALE","user_id":"1"}'
+
+### M-09a  customer_id missing
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"date_of_birth":"1988-04-15","gender":"MALE","user_id":"1"}'
+
+### M-09b  date_of_birth missing
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"gender":"MALE","user_id":"1"}'
+
+### M-09c  gender missing
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":<C1>,"date_of_birth":"1988-04-15","user_id":"1"}'
+
+### M-11  customer_id as a string
+curl -sS -X POST 'https://training.cept.gov.in/becrmpliportal/v1/customer/dob-gender/match' -H 'Content-Type: application/json' -H 'x-user-id: 1' -d '{"customer_id":"<C1>","date_of_birth":"1988-04-15","gender":"MALE","user_id":"1"}'
+

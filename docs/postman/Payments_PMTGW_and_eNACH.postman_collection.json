@@ -1,0 +1,307 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Payments PMTGW and eNACH",
+    "_postman_id": "d312e897-c0de-520d-bc3c-d70b1d972216",
+    "description": "Scenario: Payments PMTGW and eNACH. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET List Payment Transactions (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/payment/transactions",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "payment",
+            "transactions"
+          ],
+          "variable": []
+        },
+        "description": "List Payment Transactions (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"month\": \"<month>\",\n  \"user_id\": \"<user_id>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET List Payment Transactions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/payment/transactions",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "payment",
+            "transactions"
+          ],
+          "variable": []
+        },
+        "description": "List Payment Transactions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"month\": \"<month>\",\n  \"user_id\": \"<user_id>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create PMTGW Indent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/payment/sbiepay-indent",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "payment",
+            "sbiepay-indent"
+          ],
+          "variable": []
+        },
+        "description": "Create PMTGW Indent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_head\": {},\n  \"amount\": \"<amount>\",\n  \"app_params\": {},\n  \"application_id\": 1,\n  \"authtype\": \"<authtype>\",\n  \"facility_id\": \"<facility_id>\",\n  \"gateway\": \"<gateway>\",\n  \"gateway_params\": {\n    \"counter_number\": \"<counter_number>\",\n    \"pincode\": \"<pincode>\",\n    \"shift_number\": \"<shift_number>\"\n  },\n  \"gstbreakup\": \"<gstbreakup>\",\n  \"network_address\": \"<network_address>\",\n  \"payment_channel\": \"<payment_channel>\",\n  \"payment_mode\": \"<payment_mode>\",\n  \"pincode\": \"<pincode>\",\n  \"platform\": \"<platform>\",\n  \"product_id\": \"<product_id>\",\n  \"transaction_id\": \"<transaction_id>\",\n  \"transaction_note\": \"<transaction_note>\",\n  \"user_id\": \"<user_id>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Check PMTGW Payment Status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/payment/sbiepay-status-check",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "payment",
+            "sbiepay-status-check"
+          ],
+          "variable": []
+        },
+        "description": "Check PMTGW Payment Status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"indent_id\": \"<indent_id>\",\n  \"transaction_id\": \"<transaction_id>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST PMTGW Payment Callback",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/payment/callback",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "payment",
+            "callback"
+          ],
+          "variable": []
+        },
+        "description": "PMTGW Payment Callback",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"application_id\": 1,\n  \"arn\": \"<arn>\",\n  \"bank_transaction_id\": \"<bank_transaction_id>\",\n  \"cin\": \"<cin>\",\n  \"currency\": \"<currency>\",\n  \"final_status\": \"<final_status>\",\n  \"indent_id\": \"<indent_id>\",\n  \"indent_status_details\": \"<indent_status_details>\",\n  \"indent_updated_at\": \"<indent_updated_at>\",\n  \"interim_status\": \"<interim_status>\",\n  \"reference_number\": \"<reference_number>\",\n  \"rrn\": \"<rrn>\",\n  \"shared_secret\": \"<shared_secret>\",\n  \"status_description\": \"<status_description>\",\n  \"sub_status\": \"<sub_status>\",\n  \"transaction_id\": \"<transaction_id>\",\n  \"transaction_processed_amount\": \"<transaction_processed_amount>\",\n  \"transaction_processed_at\": \"<transaction_processed_at>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create PMTGW Indent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/payment/sbiepay-indent",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "payment",
+            "sbiepay-indent"
+          ],
+          "variable": []
+        },
+        "description": "Create PMTGW Indent",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account_head\": {},\n  \"amount\": \"<amount>\",\n  \"app_params\": {},\n  \"application_id\": 1,\n  \"authtype\": \"<authtype>\",\n  \"facility_id\": \"<facility_id>\",\n  \"gateway\": \"<gateway>\",\n  \"gateway_params\": {\n    \"counter_number\": \"<counter_number>\",\n    \"pincode\": \"<pincode>\",\n    \"shift_number\": \"<shift_number>\"\n  },\n  \"gstbreakup\": \"<gstbreakup>\",\n  \"network_address\": \"<network_address>\",\n  \"payment_channel\": \"<payment_channel>\",\n  \"payment_mode\": \"<payment_mode>\",\n  \"pincode\": \"<pincode>\",\n  \"platform\": \"<platform>\",\n  \"product_id\": \"<product_id>\",\n  \"transaction_id\": \"<transaction_id>\",\n  \"transaction_note\": \"<transaction_note>\",\n  \"user_id\": \"<user_id>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Check PMTGW Payment Status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/payment/sbiepay-status-check",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "payment",
+            "sbiepay-status-check"
+          ],
+          "variable": []
+        },
+        "description": "Check PMTGW Payment Status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"indent_id\": \"<indent_id>\",\n  \"transaction_id\": \"<transaction_id>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

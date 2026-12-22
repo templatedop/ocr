@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/address-change/:request_id/submit
+method: POST
+pathVariables:
+  request_id: ""
+body:
+  type: json
+  content: "{\r
+
+    \  \"uploaded_documents\": [\r
+
+    \    \"660e8400-e29b-41d4-a716-446655440001\",\r
+
+    \    \"660e8400-e29b-41d4-a716-446655440002\"\r
+
+    \  ],\r
+
+    \  \"submitted_by\": \"550e8410-e29b-41d4-a916-416057140000\",\r
+
+    \  \"declaration\": true\r
+
+    }"
+order: 4000

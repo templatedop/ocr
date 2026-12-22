@@ -1,0 +1,109 @@
+diff -u -r a/activities/payment_activities.go b/activities/payment_activities.go
+--- a/activities/payment_activities.go	2026-11-04 07:25:35.847261034 +0000
++++ b/activities/payment_activities.go	2026-11-04 07:26:01.279262326 +0000
+@@ -54,6 +54,12 @@
+ 
+ // ─── CreateIndentActivity ──────────────────────────────────────────────────
+ 
++// ErrTypeDuplicateTransactionID is the application-error type, and the prefix of
++// its message, that CreateIndentActivity returns when the transaction_id is
++// already in use. The handler matches the prefix in the error text because the
++// workflow wraps the activity error and the type does not survive that.
++const ErrTypeDuplicateTransactionID = "DuplicateTransactionID"
++
+ // CreateIndentInput is the input for CreateIndentActivity.
+ type CreateIndentInput struct {
+ 	Request dto.IndentCreateRequest `json:"request"`
+@@ -135,9 +141,30 @@
+ 		}
+ 	}
+ 
+-	rowID, err := a.txnRepo.InsertInitiated(ctx, txn)
+-	if err != nil {
+-		return nil, temporal.NewNonRetryableApplicationError(fmt.Sprintf("insert INITIATED payment_transaction for %s: %v", req.TransactionID, err), "InsertInitiatedError", err)
++	// A transaction_id that already has an indent (or already failed) must not
++	// get a second row: two rows for one id are what confuse the Kafka stream,
++	// which is keyed on it. An INITIATED row with no indent yet is this same
++	// request being retried after a crash, so it is reused instead of refused.
++	existing, fErr := a.txnRepo.FindByApplicationAndTransactionID(ctx, req.ApplicationID, req.TransactionID)
++	if fErr != nil {
++		return nil, fmt.Errorf("check existing payment_transaction for %s: %w", req.TransactionID, fErr)
++	}
++	var rowID int64
++	for i := range existing {
++		if (existing[i].IndentID != nil && *existing[i].IndentID != "") || existing[i].IndentStatus == postgres.IndentStatusFailed {
++			return nil, temporal.NewNonRetryableApplicationError(
++				fmt.Sprintf("%s: transaction_id %s was already used for application %d", ErrTypeDuplicateTransactionID, req.TransactionID, req.ApplicationID),
++				ErrTypeDuplicateTransactionID, nil)
++		}
++		if rowID == 0 && existing[i].IndentStatus == postgres.IndentStatusInitiated {
++			rowID = existing[i].ID
++		}
++	}
++	if rowID == 0 {
++		rowID, err = a.txnRepo.InsertInitiated(ctx, txn)
++		if err != nil {
++			return nil, temporal.NewNonRetryableApplicationError(fmt.Sprintf("insert INITIATED payment_transaction for %s: %v", req.TransactionID, err), "InsertInitiatedError", err)
++		}
+ 	}
+ 
+ 	// app_params is NOT sent to PMTGW. The bank binds app_params as
+diff -u -r a/handler/payment.go b/handler/payment.go
+--- a/handler/payment.go	2026-11-04 07:25:35.860261034 +0000
++++ b/handler/payment.go	2026-11-04 07:26:01.279262326 +0000
+@@ -27,6 +27,7 @@
+ 	serverHandler "gitlab.cept.gov.in/it-2.0-common/n-api-server/handler"
+ 	serverRoute "gitlab.cept.gov.in/it-2.0-common/n-api-server/route"
+ 
++	"customer-service/activities"
+ 	"customer-service/core/domain"
+ 	"customer-service/core/dto"
+ 	"customer-service/core/port"
+@@ -117,6 +118,10 @@
+ 
+ 	var result workflows.PaymentIndentWorkflowResult
+ 	if err := we.Get(sctx.Ctx, &result); err != nil {
++		if strings.Contains(err.Error(), activities.ErrTypeDuplicateTransactionID) {
++			log.Error(sctx.Ctx, "CreateIndent: duplicate transaction_id %s", req.TransactionID)
++			return nil, &apierrors.AppError{Code: 409, Message: "This transaction id was already used. Please start the payment again."}
++		}
+ 		log.Error(sctx.Ctx, "CreateIndent: PaymentIndentWorkflow failed for %s: %v", req.TransactionID, err)
+ 		return nil, &apierrors.AppError{Code: 502, Message: "Failed to create payment indent. Please try again."}
+ 	}
+diff -u -r a/repo/postgres/payment_transaction_repo.go b/repo/postgres/payment_transaction_repo.go
+--- a/repo/postgres/payment_transaction_repo.go	2026-11-04 07:25:35.831261033 +0000
++++ b/repo/postgres/payment_transaction_repo.go	2026-11-04 07:25:35.878261035 +0000
+@@ -379,6 +379,33 @@
+ }
+ 
+ // ---------------------------------------------------------------------------
++// FindByApplicationAndTransactionID returns every row recorded for the pair
++// (application_id, transaction_id), newest first. CreateIndentActivity uses it
++// to refuse a transaction_id that is already in use BEFORE inserting a row, so
++// a repeated id leaves no second row (and no failed row) behind.
++// ---------------------------------------------------------------------------
++func (r *PaymentTransactionRepository) FindByApplicationAndTransactionID(ctx context.Context, applicationID int64, transactionID string) ([]domain.PaymentTransaction, error) {
++	timeout := r.cfg.GetDuration("db.QueryTimeoutLow")
++	ctx, cancel := context.WithTimeout(ctx, timeout)
++	defer cancel()
++
++	builder := dblib.Psql.Select(paymentTxnColumns...).
++		From("customer_core.payment_transaction").
++		Where(sq.And{
++			sq.Eq{"application_id": applicationID},
++			sq.Eq{"transaction_id": transactionID},
++		}).
++		OrderBy("id DESC")
++
++	rows, err := dblib.SelectRows(ctx, r.db, builder, pgx.RowToStructByName[domain.PaymentTransaction])
++	if err != nil {
++		log.Error(ctx, "PaymentTransaction.FindByApplicationAndTransactionID [%d/%s]: %v", applicationID, transactionID, err)
++		return nil, err
++	}
++	return rows, nil
++}
++
++// ---------------------------------------------------------------------------
+ // MarkServiceRendered sets the Section 5 streaming flag once the application
+ // confirms fulfillment. Kept for callers that only have the boolean; prefer
+ // SetServiceRendered, which also records the Section 7 state.

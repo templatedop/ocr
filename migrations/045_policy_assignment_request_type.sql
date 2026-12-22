@@ -1,0 +1,33 @@
+-- ============================================================================
+-- Migration 045 — Policy Assignment / Re-assignment request type
+-- ============================================================================
+-- Adds one service-request type so the customer-portal policy assignment and
+-- re-assignment submissions are fronted by this service (ticket number, audit
+-- trail, status tracking and the sequential mobile-OTP → email-OTP two-factor
+-- gate) before the request is applied in Policy Management
+-- (POST /beimspolicymgmt/api/v1/assignments).
+--
+--   POLICY_ASSIGNMENT  -> NFS-PAS-{YYYYMMDD}-{SEQ6}
+--
+-- Both ASSIGNMENT (absolute) and REASSIGNMENT share the one request type; the
+-- variant is carried in service_request.metadata (assignment_type) and in the
+-- forwarded request_meta.service_type. One active request per customer per
+-- type therefore also blocks a re-assignment while an assignment is pending,
+-- which is the intended business rule.
+--
+-- The type code is mapped in repo/postgres/service_request.go
+-- GenerateTicketNumber. No new tables: the journey-specific payload (the exact
+-- body forwarded to Policy Management) is parked on service_request.metadata,
+-- the same slot the billing change journey (migration 044) uses.
+--
+-- NOTE (PostgreSQL): ALTER TYPE ... ADD VALUE must NOT run inside a transaction
+-- block. Run this file with transactions DISABLED (same as 030 / 038 / 044).
+-- ============================================================================
+
+ALTER TYPE customer_core.request_type_enum ADD VALUE IF NOT EXISTS 'POLICY_ASSIGNMENT';
+
+-- ----------------------------------------------------------------------------
+-- Rollback: enum values cannot be dropped in PostgreSQL. Leaving the value in
+-- place after a rollback is harmless — nothing references it once the
+-- handler / workflow are removed.
+-- ----------------------------------------------------------------------------

@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Policy Assignment",
+    "_postman_id": "84927262-8a73-5903-92d3-60bfe49de005",
+    "description": "Scenario: Policy Assignment. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Initiate Policy Assignment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/assignment/initiate",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "assignment",
+            "initiate"
+          ],
+          "variable": []
+        },
+        "description": "Initiate Policy Assignment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assignee_id\": \"<assignee_id>\",\n  \"assignee_name\": \"<assignee_name>\",\n  \"assignee_type\": \"<assignee_type>\",\n  \"assignment_type\": \"<assignment_type>\",\n  \"assignor_id\": \"<assignor_id>\",\n  \"channel\": \"Portal\",\n  \"customer_id\": {{customer_id}},\n  \"documents\": [\n    {\n      \"document_id\": \"<document_id>\",\n      \"document_type\": \"GAZETTE_NOTIFICATION\",\n      \"status\": \"<status>\",\n      \"submitted\": false\n    }\n  ],\n  \"missing_document_flag\": false,\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"policy_details\": {\n    \"customer_id\": \"{{customer_id}}\",\n    \"customer_name\": \"<customer_name>\",\n    \"policy_number\": \"<policy_number>\",\n    \"product_name\": \"<product_name>\"\n  },\n  \"request_meta\": {\n    \"created_by\": {{uploader}},\n    \"indexing_office_id\": 1,\n    \"office_id\": {{office_id}},\n    \"office_name\": \"<office_name>\",\n    \"remarks\": \"<remarks>\",\n    \"request_channel\": \"<request_channel>\",\n    \"service_type\": \"<service_type>\",\n    \"timestamp\": \"<timestamp>\"\n  },\n  \"service_data\": {\n    \"purpose\": \"<purpose>\",\n    \"requested_amount\": 1.0\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Confirm Policy Assignment OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/assignment/{{request_id}}/confirm",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "assignment",
+            "{{request_id}}",
+            "confirm"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Confirm Policy Assignment OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Policy Assignment Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/assignment/{{request_id}}/status",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "assignment",
+            "{{request_id}}",
+            "status"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Policy Assignment Status"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

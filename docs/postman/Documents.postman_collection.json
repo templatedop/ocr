@@ -1,0 +1,671 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Documents",
+    "_postman_id": "cb27eacd-3c57-53fc-9322-fc01d04d7a34",
+    "description": "Scenario: Documents. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET List ECMS Documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/ecms-list?request_id={{request_id}}&customer_id={{customer_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "ecms-list"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}",
+              "disabled": true
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List ECMS Documents"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Download From Minio",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/minio/download?folder_path=<folder_path>&file_name=<file_name>",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "minio",
+            "download"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "folder_path",
+              "value": "<folder_path>",
+              "disabled": false
+            },
+            {
+              "key": "file_name",
+              "value": "<file_name>",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Download From Minio"
+      },
+      "response": []
+    },
+    {
+      "name": "GET List System Documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/system",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "system"
+          ],
+          "variable": []
+        },
+        "description": "List System Documents"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Download System Document",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/system/{{document_id}}/download?user_id,omitempty=1&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "system",
+            "{{document_id}}",
+            "download"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "user_id,omitempty",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Download System Document",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Stream ECMS Document",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/{{document_id}}/stream-ecms",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "{{document_id}}",
+            "stream-ecms"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ]
+        },
+        "description": "Stream ECMS Document"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Document Metadata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/documents/{{document_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "documents",
+            "{{document_id}}"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ]
+        },
+        "description": "Get Document Metadata"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Download Document",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/documents/{{document_id}}/download",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "documents",
+            "{{document_id}}",
+            "download"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ]
+        },
+        "description": "Download Document"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Download From ECMS and DB",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/download-ecms?folder_path=<folder_path>&file_name=<file_name>&document_id=<document_id>&module_name=<module_name>&request_id={{request_id}}&customer_id={{customer_id}}&document_type=GAZETTE_NOTIFICATION&document_category=<document_category>&doc_category_index_id=1&object_path=<object_path>&files=[{'customer_id': 1, 'doc_category_index_id': 1, 'document_category': '<document_category>', 'document_id': '<document_id>', 'document_type': '<document_type>', 'file_name': '<file_name>', 'folder_path': '<folder_path>', 'module_name': '<module_name>', 'object_path': '<object_path>', 'request_id': '<request_id>'}]&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "download-ecms"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "folder_path",
+              "value": "<folder_path>",
+              "disabled": true
+            },
+            {
+              "key": "file_name",
+              "value": "<file_name>",
+              "disabled": true
+            },
+            {
+              "key": "document_id",
+              "value": "<document_id>",
+              "disabled": true
+            },
+            {
+              "key": "module_name",
+              "value": "<module_name>",
+              "disabled": true
+            },
+            {
+              "key": "request_id",
+              "value": "{{request_id}}",
+              "disabled": false
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "disabled": true
+            },
+            {
+              "key": "document_category",
+              "value": "<document_category>",
+              "disabled": true
+            },
+            {
+              "key": "doc_category_index_id",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "object_path",
+              "value": "<object_path>",
+              "disabled": true
+            },
+            {
+              "key": "files",
+              "value": "[{'customer_id': 1, 'doc_category_index_id': 1, 'document_category': '<document_category>', 'document_id': '<document_id>', 'document_type': '<document_type>', 'file_name': '<file_name>', 'folder_path': '<folder_path>', 'module_name': '<module_name>', 'object_path': '<object_path>', 'request_id': '<request_id>'}]",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Download From ECMS and DB",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"doc_category_index_id\": 1,\n  \"document_category\": \"<document_category>\",\n  \"document_id\": \"<document_id>\",\n  \"document_type\": \"GAZETTE_NOTIFICATION\",\n  \"file_name\": \"<file_name>\",\n  \"files\": [\n    {\n      \"customer_id\": {{customer_id}},\n      \"doc_category_index_id\": 1,\n      \"document_category\": \"<document_category>\",\n      \"document_id\": \"<document_id>\",\n      \"document_type\": \"GAZETTE_NOTIFICATION\",\n      \"file_name\": \"<file_name>\",\n      \"folder_path\": \"<folder_path>\",\n      \"module_name\": \"<module_name>\",\n      \"object_path\": \"<object_path>\",\n      \"request_id\": \"{{request_id}}\"\n    }\n  ],\n  \"folder_path\": \"<folder_path>\",\n  \"module_name\": \"<module_name>\",\n  \"object_path\": \"<object_path>\",\n  \"request_id\": \"{{request_id}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Upload System Document",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/system/upload",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "system",
+            "upload"
+          ],
+          "variable": []
+        },
+        "description": "Upload System Document",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "unique_code",
+              "value": "<unique_code>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "display_name",
+              "value": "<display_name>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "created_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Delete System Document",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/system/{{document_id}}?user_id,omitempty=1&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "system",
+            "{{document_id}}"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "user_id,omitempty",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Delete System Document",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Upload To ECMS and DB",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/documents/upload-ecms",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "documents",
+            "upload-ecms"
+          ],
+          "variable": []
+        },
+        "description": "Upload To ECMS and DB",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "folder_path",
+              "value": "<folder_path>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "module_name",
+              "value": "<module_name>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "request_id",
+              "value": "{{request_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "document_category",
+              "value": "<document_category>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "remarks",
+              "value": "<remarks>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Upload Document",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/documents/upload",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "documents",
+            "upload"
+          ],
+          "variable": []
+        },
+        "description": "Upload Document",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "channel",
+              "value": "Portal",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Delete Document",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/documents/{{document_id}}?user_id,omitempty=1&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "documents",
+            "{{document_id}}"
+          ],
+          "variable": [
+            {
+              "key": "document_id",
+              "value": "{{document_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "user_id,omitempty",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Delete Document",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

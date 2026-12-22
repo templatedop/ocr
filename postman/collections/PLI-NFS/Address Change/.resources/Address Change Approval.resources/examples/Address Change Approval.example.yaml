@@ -1,0 +1,48 @@
+$kind: http-example
+request:
+  url: http://localhost:8080/v1/nfs/address-change/:request_id/approve
+  method: POST
+  pathVariables:
+    request_id: 7cb3dadd-bdfe-493d-aa5e-606804a202ee
+  body:
+    type: json
+    content: "// {\r
+
+      //   \"decision\": \"APPROVE\",\r
+
+      //   \"approved_by\": \"550e8410-e29b-41d4-a916-416057140000\",\r
+
+      //   \"remarks\": \"All documents verified and found in order\"\r
+
+      // }\r
+
+      // {\r
+
+      //   \"decision\": \"REJECT\",\r
+
+      //   \"approved_by\": \"550e8410-e29b-41d4-a916-416057140000\",\r
+
+      //   \"rejection_reason\": \"Address proof does not match application\",\r
+
+      //   \"remarks\": \"Document mismatch found\"\r
+
+      // }\r
+
+      {\r
+
+      \  \"decision\": \"SEND_BACK\",\r
+
+      \  \"approved_by\": \"550e8410-e29b-41d4-a916-416057140000\",\r
+
+      \  \"missing_documents\": [\"ADDRESS_PROOF\", \"IDENTITY_PROOF\"],\r
+
+      \  \"remarks\": \"Please resubmit with clearer copies\"\r
+
+      }"
+response:
+  statusCode: 200
+  statusText: OK
+  body:
+    type: text
+    content: ""
+order: 1000

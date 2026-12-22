@@ -1,0 +1,31 @@
+{
+  "idempotency_key": "test-001",
+  "product_type": "PLI",
+  "identity": {
+    "first_name": "Test",
+    "last_name": "User",
+    "dob": "1990-01-01",
+    "gender": "MALE",
+    "nationality": "INDIAN",
+    "country_of_residence": "INDIA",
+    "is_insured_proposer_same": true
+  },
+  "addresses": [
+    {
+      "address_type": "COMMUNICATION",
+      "line1": "123 Test St",
+      "city": "Mumbai",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "country": "INDIA",
+      "pincode": "400001"
+    }
+  ],
+  "contacts": [
+    {
+      "contact_type": "MOBILE",
+      "contact_value": "9876543210",
+      "is_primary": true
+    }
+  ]
+}

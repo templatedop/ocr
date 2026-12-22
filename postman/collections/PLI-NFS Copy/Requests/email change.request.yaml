@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8081/v1/nfs/email-change/initiate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_id\": 12345674,\r
+
+    \  \"new_email\": \"9774840884@nomail.com\",\r
+
+    \  \"channel\": \"PostOffice\",\r
+
+    \  \"office_code\": \"DEL-001\"\r
+
+    \ \r
+
+    }"
+order: 5000
