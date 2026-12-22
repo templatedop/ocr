@@ -1,0 +1,408 @@
+appname: "go-pli-customer"
+
+swagger:
+  generation:
+    mode: "build"
+  basePath: "/becrmpliportal" # optional — prefixes every endpoint
+  rateLimit: "1000" # optional — requests per second, applied to every endpoint
+
+# TEST/TRAINING ONLY: forces every OTP this service generates (customer
+# verification, email/mobile/address/name change 2FA, etc) to this fixed
+# value instead of a random one, so testers do not need a live SMS/email.
+# NEVER set this in dev/sit/prod - leave empty or omit the key there.
+otp:
+  fixedvalue: "123456"
+trace:
+  enabled: false
+  processor:
+    type: "otlp-grpc"
+  sampler:
+    type: always-on
+server:
+  debug:
+    stats:
+      expose: false #stats enable/disable
+      path: "/debug/statsviz"
+    pprof:
+      expose: false #pprof enable/disable
+      path: "/debug/pprof"
+  dashboard:
+    Enabled: false #dashboard enable/disable
+  healthcheck:
+    expose: true #healthcheck enable/disable
+    path: "/healthzz"
+  bodylimit: 2097152
+  readbuffersize: 16384
+  addr: ":8080"
+  readtimeout: 10s
+  writetimeout: 60s
+  timeout: 50 ## Over all timeout for the request
+  cors:
+    alloworigins:
+      - "http://localhost:3000"
+      - "http://localhost:8080"
+    allowheaders:
+      - "Authorization"
+      - "Content-Type"
+      - "X-Request-Id"
+    allowmethods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "OPTIONS"
+db:
+  username: "kiran_customercore_rwuser"
+  password: "Kir@nCustC0re#26!"
+  host: 172.28.12.154
+  port: "5432"
+  database: "customercoredb"
+  schema: "customer_core"
+
+  maxconns: 50
+  minconns: 10
+  maxconnlifetime: 30
+  maxconnidletime: 5
+  healthcheckperiod: 1
+  appName: "customer-service"
+  QueryTimeoutLow: 60s
+  QueryTimeoutMed: 90s
+
+temporal:
+  host:
+  port:
+  namespace: "default"
+  taskQueue: "customer-tq"
+
+encryption:
+  key: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  algorithm: "AES-256-GCM"
+
+log:
+  level: "info"
+  format: "json"
+  output: "stdout"
+
+  client:
+  baseurl: $CRMPLIPORTAL
+  smsurl: "https://apiservices.cept.gov.in"
+
+minio:
+  url: "devminio.cept.gov.in"
+  accessKey: "0ueslawwQJOTQRwELRmC"
+  secretKey: "6u7wBrd9CdzTbs6nfiTMDj0qUcPUEOmlqHuq3Seo"
+  bucket: "pli4"
+  secure: true
+
+# Aadhaar AUA/KUA gateway. baseurl is the common prefix; the service appends
+# /vault/uid/by-reference-key, /otp-gen and /otp-kyc. Override per environment.
+aadhaar:
+  baseurl: "https://dopauth.cept.gov.in/api/aua-kua"
+  consenttext: "I hereby consent to the use of my Aadhaar details for the purpose of identity verification and update."
+  aadharclientid: "IPIMS"
+  aadharsecretkey: "DOPAUA2ck0YWtCJmbTnwJKUlrGqwh8jPJz3V3eUcaJnD4ZYSLzs4FRCwSg9x"
+
+ecms:
+  baseUrl: "http://172.24.23.159/server/api/ecms"
+  accessKey: "imscrm123"
+  secretKey: "imscrm-secret-key-123"
+  serviceName: "/beimscrm/"
+  #timeout: 30s
+
+# Master Data service (bemasterdata). baseurl is the common prefix;
+# the service appends /offices2/get-office-details?office-id={office_id}.
+bemasterdata:
+  baseurl: "https://test.cept.gov.in/bemasterdata/v1"
+  officedetailspath: "/offices2/get-office-details"
+  timeout: 35s
+
+# Bank Reconciliation service (bebankreconciliation). baseurl is the common prefix;
+# the service appends /cddo-bankmaster/{ifsc_code} (CDDO bank master: IFSC -> bank / branch).
+bebankreconciliation:
+  baseurl: "https://test.cept.gov.in/bebankreconciliation/v1"
+  timeout: 20s
+
+# Employee / advisor details service (bepis). baseurl is the common prefix;
+# the service appends /advisor-emp-details/{employee_id}.
+bepis:
+  baseurl: "https://test.cept.gov.in/bepis/v1"
+  timeout: 15s
+
+# Policy issue service (beimspolicyissue). baseurl is the common prefix;
+# the service appends /office?office_id={office_id} (GET /v1/office wrapper).
+beimspolicyissue:
+  #baseurl: $IMSPOLICYISSUE
+  baseurl: "https://imstest.cept.gov.in/beimspolicyissue/v1"
+  timeout: 20s
+
+# Mail gateway (bemailgateway) for the customer-portal notification e-mails
+# (POST /v1/email-request: policy issued, premium receipt with PDF). Separate
+# from client.external.notification.email: these mails are registered under
+# their own application_id ("2", facility CEPT), as the portal used to send them.
+mailgateway:
+  baseurl: "https://test.cept.gov.in/bemailgateway/v1"
+  applicationid: "2"
+  facilityid: "CEPT"
+  priority: "1"
+  timeout: 15s
+
+# Policy Management service (beimspolicymgmt). baseurl is the common prefix;
+# the service appends /policies/{policy_number} to fetch live policy details
+# for the "Get My Policies" aggregator.
+policymgmt:
+  baseurl: $IMSPOLICYMGMT
+  timeout: 15s
+  # Default (late) fee added to premium arrears once the policy is 2+ months in arrears.
+  defaultfee: 0
+
+pmtgw:
+  baseurl: "https://test.cept.gov.in/besbi/v1/payments"
+  checkouturl: "https://test.cept.gov.in/pmtgw/unified"
+  apikey: "Yxh5640OPLaSjhurvkdyhG"
+  applicationid: 26
+  timeout: 30s
+  statuscheck:
+    mininterval: 20s
+  authorize:
+    staleafter: 10m
+    maxattempts: 6
+    # Booking is allowed only this long after the indent was created; later the payment is refunded, never booked.
+    # Set just above the frontend's 5-minute status polling: a SUCCESS seen after it is refunded so the
+    # customer's new payment is the only one booked. reconcile.pendingminage / successminage must be >= this.
+    bookingwindow: 15m
+    # A definitive 400/422 rejection from beimscollections stops the retries and arms the refund at once.
+    refundonreject: true
+    # Per-item status codes from beimscollections treated as a final refusal (refund at once, no retry).
+    # 409 is never one: it means already paid, and is looked up or held. Add 404 only if a policy can never be missing temporarily.
+    rejectstatuses: "400,422"
+  # Sweep for payments nothing else moves forward (docs 10a-sweep). Off by default.
+  # autorefund=false is a dry run: it checks and re-drives but only logs refunds it WOULD arm.
+  reconcile:
+    enabled: true
+    autorefund: true
+    interval: 5m
+    pendingminage: 6m
+    pendingarmafter: 10m
+    mincheckgap: 5m
+    maxchecks: 6
+    successminage: 6m
+    batchlimit: 50
+    checkpace: 2s
+    # Rows created before this are never swept (RFC3339 or YYYY-MM-DD, India time).
+    notbefore: "2026-11-16T15:00:00+05:30"
+  callback:
+    sharedsecret: "6gGezLdNK9XuKKvfixDWtCT82I7SeqdEp5Shw8FgJ98"
+
+beimscollections:
+  baseurl: $IMSCOLLECTIONS
+  timeout: 30s
+  # Log the POST /v1/collections/authorize body (policy numbers, amounts). Dev and test only.
+  logrequest: true
+  # GET /v1/collections/status lookup (net_banking_ref). When true, a payment whose booking state is
+  # unknown is checked against beimscollections before any retry or refund. Turn on only where the endpoint exists.
+  status:
+    enabled: true
+  # Real beimscollections /authorize call (books a real collection on this environment).
+  mock: false
+
+agent:
+  baseurl: $PLIAGENT
+  timeout: 15s
+
+# Payroll service — Form 121 EMPLOYEE PAN verification
+# (GET {baseurl}/bank-details/{employee_id}, header X-API-Key: {apikey}).
+payroll:
+  baseurl: "https://test.cept.gov.in/bepayroll/v1"
+  apikey: "" # X-API-Key issued by the payroll team for this environment
+  timeout: 15s
+
+# Policy Services (beimspolicyservices). baseurl is the common prefix;
+# the service appends /calculate-bonus?policy_number={policy_number}.
+policyservices:
+  baseurl: $IMSPOLICYSERVICES
+  timeout: 15s
+
+# Taxation service — Deductor / TAN by office lookup
+taxation:
+  baseurl: "https://test.cept.gov.in/betaxation/v1"
+  timeout: 15s
+
+# TDS / Form 121 reference data — see config.dev.yaml for full documentation.
+tds:
+  allowedtans: "<DOP TAN — pending confirmation>"
+  sequenceresetsannually: true
+  # DLT template ID for the Form 121 "UIN issued" SMS (NotifyUINIssued).
+  # Overrides constants.TemplateForm121UINIssued when set. While both hold the
+  # placeholder the SMS is skipped (email still goes out) so we never send a
+  # message DLT will reject. Registered text: see activities/form_121_notify_templates.go.
+  uinissuedsmstemplateid: ""
+# ─────────────────────────────────────────────────────────────────────────────
+# SBI e-Mandate (NPCI e-NACH) mandate REGISTRATION — migration 038.
+# See docs/ENACH_Backend_Implementation.md and
+# docs/ENACH_Registration_Implementation_Plan.md §6.1.
+#
+# Every value marked "SBI to supply" is a Phase 0 (bank onboarding) deliverable
+# and BLOCKS testing. The service boots without them — e-NACH simply reports
+# itself unavailable (503) rather than sending a payload the bank cannot read.
+# ─────────────────────────────────────────────────────────────────────────────
+enach:
+  # Browser POST target for mandate registration. The customer is redirected
+  # here; we never call it server-to-server.
+  posturl: "https://uatmerchant.onlinesbi.com/npcimandate/merchantprelogin.htm"
+
+  # Double Verification — server-to-server ONLY, never through the browser
+  # (SRGD Part-II §II).
+  dvurl: "https://uatmerchant.onlinesbi.com/thirdparties/doubleverification.htm"
+
+  # Our return URL, which SBI cross-site POSTs the response to. Must be
+  # registered and whitelisted with SBI per environment (plan §3 item 7).
+  returnurl: "https://ims-stg.cept.gov.in/pli-customer/api/enach/return"
+
+  # Whether returnurl travels INSIDE the encrypted request string, or is
+  # configured statically at SBI's end. UNRESOLVED — plan §11 open question 2.
+  # Set true only once SBI confirms it in writing.
+  returnurlinencdata: false
+
+  # SBI-issued merchant code (max 30 chars). Posted in CLEAR alongside encdata
+  # and EXCLUDED from the checksum. SBI to supply (plan §3 item 2).
+  merchantcode: ""
+
+  # Path to the mounted <Merchant_code>.key file. MUST be a secret mount with
+  # mode 0400 in sit/prod — never in git, never logged (plan §9.2).
+  # SBI to supply (plan §3 item 3).
+  keypath: "/etc/secrets/enach/merchant.key"
+
+  # Inline key. DEV/LOCAL ONLY, and only when no key file can be mounted.
+  # keypath takes precedence. Leave empty in every deployed environment.
+  key: ""
+
+  # NPCI Corporate ID (18-digit, or 7-digit legacy ICS). Per SRGD Table 6 the
+  # same value carries as ID, UtilCode and Creditor AccNo — set it once here and
+  # leave utilcode/creditoraccno blank to inherit it, which makes the three
+  # impossible to set inconsistently. SBI ↔ NPCI to supply (plan §3 item 4).
+  id: ""
+  utilcode: ""
+  creditoraccno: ""
+
+  # Optional utility name (max 18 chars).
+  utilname: ""
+
+  # Category code + description. MUST come from the NPCI-approved category
+  # master and MUST match each other. SBI to supply (plan §3 item 5,
+  # §11 open question 9).
+  catcode: ""
+  catdesc: ""
+
+  # Corporate/merchant name (max 40 chars), non-empty per Table 6.
+  creditorname: "Department of Posts - Postal Life Insurance"
+
+  # Mandate registration charge. "1" per SRGD Section VI — and a REAL Re. 1
+  # debit against the customer, not a token. Requires the pooling account
+  # (plan §3 item 6). Do not change without re-checking the consent wording
+  # and the rate limit (plan §11 open question 10).
+  amount: "1"
+
+  # service_request.auth_method for this journey. MUST be a value that already
+  # exists in customer_core.auth_method_enum (the bank authenticates the customer
+  # on its own page, so 'OTP' is the closest existing fit). If it is not in the
+  # enum, ticket creation fails — logged and non-fatal, the mandate still
+  # proceeds, but tickets will be missing. See ENACH_Backend_Implementation.md §8.
+  authmethod: "OTP"
+
+  # Outbound HTTP timeout for the Double Verification call.
+  timeout: 30s
+
+  # Minimum days between today and the first collection date (NPCI presentment
+  # lead time). UNCONFIRMED — plan §11 open question 7. 0 disables the check.
+  minfirstcollectiondays: 0
+
+  # Wire-name overrides for the NPCI block, as "logical=WireName" pairs.
+  #
+  # The SRGD documents these fields with display names containing spaces
+  # ("Debtor AccNo"), and the true wire names are UNCONFIRMED — plan §11 open
+  # question 1. This lets a correction from SBI be deployed as config rather
+  # than code. An unknown logical key here is a startup ERROR, so a typo cannot
+  # silently do nothing.
+  #
+  # Valid keys: ref_no amount amount_type id util_code util_name cat_code
+  #             cat_desc name seq_tp frqcy frst_colltn_dt fnl_colltn_dt
+  #             colltn_amt max_amt debtor_name debtor_acc_no debtor_ifsc
+  #             creditor_name creditor_acc_no email mobile account_type
+  #             return_url sbi_ref_no
+  #
+  # Example, once SBI confirms:
+  #   fieldnames: "debtor_acc_no=DebtorAccNo,debtor_ifsc=DebtorBankIFSC"
+  fieldnames: ""
+
+  # Double Verification — mandatory for EVERY attempt, including ones where no
+  # browser response arrived (SRGD Part-II §II).
+  dv:
+    # Pause before the first attempt. SBI's browser response can arrive before
+    # the bank's own systems have settled, so verifying immediately tends to
+    # return PENDING and waste an attempt.
+    initialdelay: 30s
+
+    # Base gap between attempts; the workflow scales it linearly by attempt.
+    retrydelay: 60s
+
+    # Attempts before the mandate is marked EXPIRED for manual reconciliation.
+    maxattempts: 5
+
+    # How often the reconciliation sweep runs. The sweep is what catches the
+    # customer who closed the tab and the response POST lost in transit.
+    reconcileinterval: 15m
+
+    # Agreed TAT after which a mandate with no final response becomes a
+    # reconciliation candidate. Must match what is agreed with SBI
+    # (plan §3 item 11, §11 open question 5).
+    tat: 10m
+
+    # Mandates verified per sweep. Caps load on the bank; a backlog drains over
+    # several cycles rather than all at once. Truncation is logged, never silent.
+    batchlimit: 100
+
+    # Set false to stop the sweep (incident use). Leaving it off breaches the
+    # SRGD's "irrespective of the reception of responses" requirement, so treat
+    # it as temporary.
+    reconcileenabled: false
+
+  # Rate limit on /initiate. This is a MONEY control, not just abuse
+  # prevention: every attempt is a Re. 1 debit exposure (plan §9.9).
+  # 0 disables it.
+  ratelimit:
+    maxattempts: 5
+    window: 1h
+
+client:
+  # External Service URLs (for future integration)
+  external:
+    notification:
+      email:
+        baseurl: "https://test.cept.gov.in/bemailgateway/v1/email-request"
+        timeout: 5s
+        applicationid: "35"
+        facilityid: "CEPT"
+      sms:
+        baseurl: "https://test.cept.gov.in/bemsggateway/v1/sms-request"
+        timeout: 5s
+        applicationid: "38"
+        facilityid: "8587808287"
+        senderid: "DOPPLI"
+        entityid: "1001081725895192800"
+
+    # Role management (IDAM). Creates or re-enables the customer's Keycloak
+    # account at the end of portal registration, once the OTP sent by
+    # POST /v1/customer/verify has been verified.
+    #
+    # This is the fully-qualified endpoint, not a base URL: role management
+    # exposes each operation under its own path. Leave it empty to disable
+    # account provisioning — registration then reports itself unavailable
+    # rather than half-completing.
+    rolemgmt:
+      createplicustomeruser: "https://test.cept.gov.in/beitrolemgmt/rolemanagement/v1/auth/CreatePLICustomerUser"
+      timeout: 15s
+
+# API security SOP 3: x-user-id must match the user-id field declared via .UserId()
+auth:
+  userIdCheck: false
+  strictCheck: false

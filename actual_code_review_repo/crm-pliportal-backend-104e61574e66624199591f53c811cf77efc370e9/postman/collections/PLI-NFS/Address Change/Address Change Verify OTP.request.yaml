@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/address-change/:request_id/verify-otp
+method: POST
+pathVariables:
+  request_id: 1c0dee00-3f5b-4b3c-8e6b-fe96760584d9
+body:
+  type: json
+  content: "{\r
+
+    \  \"otp_code\": \"847291\",\r
+
+    \  \"txn_id\": \"TXN-001234\"\r
+
+    }"
+order: 3000

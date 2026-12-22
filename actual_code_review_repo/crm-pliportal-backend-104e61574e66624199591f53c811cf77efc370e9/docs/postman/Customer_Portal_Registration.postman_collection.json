@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Customer Portal Registration",
+    "_postman_id": "947ba009-52c1-5257-b361-f0f626ea865a",
+    "description": "Scenario: Customer Portal Registration. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET Portal My CIDs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/portal/cid/my-cids?customer_id={{customer_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "portal",
+            "cid",
+            "my-cids"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Portal My CIDs"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Policy for Registration (beimspolicymgmt)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/common/policies/verify?user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "common",
+            "policies",
+            "verify"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Verify Policy for Registration (beimspolicymgmt)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"date_of_birth\": \"<date_of_birth>\",\n  \"email_id\": \"<email_id>\",\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"policy_number\": \"<policy_number>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

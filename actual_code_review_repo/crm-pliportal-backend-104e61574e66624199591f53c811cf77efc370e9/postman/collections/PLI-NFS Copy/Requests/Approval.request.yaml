@@ -1,0 +1,31 @@
+$kind: http-request
+url: http://localhost:8081 /v1/nfs/name-change/:request_id/approve
+method: POST
+pathVariables:
+  request_id: 53bbe61b-85ad-42d2-8030-b5d31c08772c
+body:
+  type: json
+  content: "{\r
+
+    \  \"decision\": \"APPROVE\",\r
+
+    \  \"approved_by\": 123456,\r
+
+    \  \"remarks\": \"All documents verified and found in order\"\r
+
+    }\r
+
+    \r
+
+    // {\r
+
+    //   \"decision\": \"REJECT\",\r
+
+    //   \"approved_by\": 123456,\r
+
+    //   //\"remarks\": \"All documents verified and found in order\",\r
+
+    //   \"rejection_reason\" : \"Incorrect city name\"\r
+
+    // }"
+order: 8000

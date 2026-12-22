@@ -1,0 +1,35 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/address-change/initiate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_id\": \"550e8410-e29b-41d4-a906-438050880000\",\r
+
+    \  \"policy_number\": \"PLI-2024-001234\",\r
+
+    \  \"auth_method\": \"MANUAL\",\r
+
+    \  \"address_update_for\": \"INSURED\",\r
+
+    \  \"address_type\": \"COMMUNICATION\",\r
+
+    \  \"new_address_line1\": \"123 MG Road\",\r
+
+    \  \"new_address_line2\": \"Near Central Park\",\r
+
+    \  \"new_city\": \"Bengaluru\",\r
+
+    \  \"new_district\": \"Bengaluru Urban\",\r
+
+    \  \"new_state\": \"Karnataka\",\r
+
+    \  \"new_pincode\": \"560001\",\r
+
+    \  \"channel\": \"PostOffice\",\r
+
+    \  \"office_code\": \"DEL-001\"\r
+
+    }"
+order: 2000

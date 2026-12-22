@@ -1,0 +1,234 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Customer Lead and Onboarding",
+    "_postman_id": "504feeea-c0ca-512c-882b-3619e0bc4fdd",
+    "description": "Scenario: Customer Lead and Onboarding. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET Get Workflow Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customers/workflows/{{workflow_id}}/status",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customers",
+            "workflows",
+            "{{workflow_id}}",
+            "status"
+          ],
+          "variable": [
+            {
+              "key": "workflow_id",
+              "value": "{{workflow_id}}"
+            }
+          ]
+        },
+        "description": "Get Workflow Status"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Capture customer lead (no OTP) (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/lead",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "lead"
+          ],
+          "variable": []
+        },
+        "description": "Capture customer lead (no OTP) (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"created_by\": \"{{uploader}}\",\n  \"dob\": \"<dob>\",\n  \"gender\": \"<gender>\",\n  \"is_defence_personnel\": false,\n  \"is_rural\": false,\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"name\": \"<name>\",\n  \"pincode\": \"<pincode>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Capture customer lead (no OTP)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/lead",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "lead"
+          ],
+          "variable": []
+        },
+        "description": "Capture customer lead (no OTP)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"created_by\": \"{{uploader}}\",\n  \"dob\": \"<dob>\",\n  \"gender\": \"<gender>\",\n  \"is_defence_personnel\": false,\n  \"is_rural\": false,\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"name\": \"<name>\",\n  \"pincode\": \"<pincode>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Request OTP for customer lead capture",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/lead/otp/request",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "lead",
+            "otp",
+            "request"
+          ],
+          "variable": []
+        },
+        "description": "Request OTP for customer lead capture",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify OTP and capture customer lead",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/lead/otp/verify",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "lead",
+            "otp",
+            "verify"
+          ],
+          "variable": []
+        },
+        "description": "Verify OTP and capture customer lead",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"dob\": \"<dob>\",\n  \"gender\": \"<gender>\",\n  \"is_defence_personnel\": false,\n  \"is_rural\": false,\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"name\": \"<name>\",\n  \"otp\": \"<otp>\",\n  \"pincode\": \"<pincode>\",\n  \"request_id\": \"{{request_id}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080 /v1/nfs/requests/:request_id/withdraw
+method: POST
+pathVariables:
+  request_id: 0cb1c20b-0ed2-4f58-bff2-43d317cedc61
+body:
+  type: json
+  content: "{\r
+
+    \  \"withdrawal_reason\": \"Change of mind\",\r
+
+    \  \"requested_by\": \"550e8410-e29b-41d4-a916-416057140000\"\r
+
+    }"
+order: 6000

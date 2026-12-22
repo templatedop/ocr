@@ -1,0 +1,632 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Address Change",
+    "_postman_id": "e52c7081-590a-564d-9755-9affcef2e93b",
+    "description": "Scenario: Address Change. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Initiate Address Change",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/initiate",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "initiate"
+          ],
+          "variable": []
+        },
+        "description": "Initiate Address Change",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "auth_method",
+              "value": "MANUAL",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "address_update_for",
+              "value": "<address_update_for>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "address_type",
+              "value": "<address_type>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_address_line1",
+              "value": "<new_address_line1>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_address_line2",
+              "value": "<new_address_line2>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_village",
+              "value": "<new_village>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_taluka",
+              "value": "<new_taluka>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_city",
+              "value": "<new_city>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_district",
+              "value": "<new_district>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_state",
+              "value": "<new_state>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_pincode",
+              "value": "<new_pincode>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "channel",
+              "value": "Portal",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "created_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Verify Address Change OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/verify-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "verify-otp"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Verify Address Change OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp_code\": \"<otp_code>\",\n  \"txn_id\": \"<txn_id>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Confirm Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/confirm",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "confirm"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Confirm Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"two_factor_otp\": \"<two_factor_otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Submit Manual Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/submit",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "submit"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Submit Manual Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"declaration\": false,\n  \"submitted_by\": \"<submitted_by>\",\n  \"uploaded_documents\": [\n    \"<uploaded_documents>\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Address Change Data Entry",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/data-entry",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "data-entry"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Address Change Data Entry",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_address_line1",
+              "value": "<new_address_line1>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_address_line2",
+              "value": "<new_address_line2>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_village",
+              "value": "<new_village>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_taluka",
+              "value": "<new_taluka>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_city",
+              "value": "<new_city>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_district",
+              "value": "<new_district>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_state",
+              "value": "<new_state>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_pincode",
+              "value": "<new_pincode>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "missing_documents",
+              "value": "['<missing_documents>']",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "remarks",
+              "value": "<remarks>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST QC Review Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/qc-review",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "qc-review"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "QC Review Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"FORWARD\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"remarks\": \"<remarks>\",\n  \"reviewed_by\": {{qc_user}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST CPC Approve Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/approve",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "approve"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "CPC Approve Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved_by\": {{approver}},\n  \"decision\": \"APPROVE\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"rejection_reason\": \"<rejection_reason>\",\n  \"remarks\": \"<remarks>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Cancel Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/cancel",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "cancel"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Cancel Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"two_factor_otp\": \"<two_factor_otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Withdraw Address Change",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/address-change/{{request_id}}/withdraw",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "address-change",
+            "{{request_id}}",
+            "withdraw"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Withdraw Address Change",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

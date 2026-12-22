@@ -1,0 +1,41 @@
+$kind: http-request
+url: http://localhost:8081/v1/nfs/address-change/initiate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"customer_id\": 12345674,\r
+
+    \    \"new_mobile_number\": \"9876543210\",\r
+
+    \    \"channel\": \"PostOffice\",\r
+
+    \    \"office_code\": \"DEL-001\",\r
+
+    \    \"policy_number\": \"PLI-2026-000001\",\r
+
+    \    \"auth_method\": \"MANUAL\",\r
+
+    \    \"address_update_for\": \"INSURED\",\r
+
+    \    \"address_type\": \"COMMUNICATION\",\r
+
+    \    \"new_address_line1\": \"House No 45, MG Road\",\r
+
+    \    \"new_address_line2\": \"Near Central Bank\",\r
+
+    \    \"new_village\": \"Kohima Village\",\r
+
+    \    \"new_taluka\": \"Kohima\",\r
+
+    \    \"new_city\": \"Kohima\",\r
+
+    \    \"new_district\": \"Kohima\",\r
+
+    \    \"new_state\": \"Nagaland\",\r
+
+    \    \"new_pincode\": \"797001\"\r
+
+    }"
+order: 4000

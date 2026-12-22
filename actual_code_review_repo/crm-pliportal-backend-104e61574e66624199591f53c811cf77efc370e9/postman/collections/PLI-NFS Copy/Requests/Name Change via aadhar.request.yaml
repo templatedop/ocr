@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/name-change/initiate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_id\": \"550e8400-e29b-41d4-a916-416005490000\",\r
+
+    //   \"policy_number\": \"PLI-2024-001234\",\r
+
+    \  \"auth_method\": \"AADHAAR\",\r
+
+    \  \"channel\": \"Portal\",\r
+
+    \  \"office_code\": \"DEL-001\"\r
+
+    }"
+order: 1000

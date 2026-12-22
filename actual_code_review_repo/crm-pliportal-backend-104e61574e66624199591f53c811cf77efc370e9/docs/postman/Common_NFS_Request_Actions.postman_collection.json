@@ -1,0 +1,343 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Common NFS Request Actions",
+    "_postman_id": "84dfdc89-741c-5bfc-b7cb-ee1aad9b4317",
+    "description": "Scenario: Common NFS Request Actions. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Confirm Withdrawal 2FA by Ticket Number",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/ticket/{{ticket_number}}/withdraw/confirm",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "ticket",
+            "{{ticket_number}}",
+            "withdraw",
+            "confirm"
+          ],
+          "variable": [
+            {
+              "key": "ticket_number",
+              "value": "{{ticket_number}}"
+            }
+          ]
+        },
+        "description": "Confirm Withdrawal 2FA by Ticket Number",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Confirm Withdrawal 2FA",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/{{request_id}}/withdraw/confirm",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "{{request_id}}",
+            "withdraw",
+            "confirm"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Confirm Withdrawal 2FA",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET List Missing Documents",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/{{request_id}}/missing-documents",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "{{request_id}}",
+            "missing-documents"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "List Missing Documents"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Withdraw NFS Request by Ticket Number",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/ticket/{{ticket_number}}/withdraw",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "ticket",
+            "{{ticket_number}}",
+            "withdraw"
+          ],
+          "variable": [
+            {
+              "key": "ticket_number",
+              "value": "{{ticket_number}}"
+            }
+          ]
+        },
+        "description": "Withdraw NFS Request by Ticket Number",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"Portal\",\n  \"requested_by\": \"<requested_by>\",\n  \"updated_by\": 1,\n  \"withdrawal_reason\": \"<withdrawal_reason>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Confirm Missing Documents Received",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/{{request_id}}/documents-received",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "{{request_id}}",
+            "documents-received"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Confirm Missing Documents Received",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"received_by\": 1,\n  \"received_documents\": [\n    \"<received_documents>\"\n  ],\n  \"remarks\": \"<remarks>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Request Missing Documents",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/{{request_id}}/request-documents",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "{{request_id}}",
+            "request-documents"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Request Missing Documents",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message_to_customer\": \"<message_to_customer>\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"requested_by\": \"<requested_by>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Withdraw NFS Request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/requests/{{request_id}}/withdraw",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "requests",
+            "{{request_id}}",
+            "withdraw"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Withdraw NFS Request",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"Portal\",\n  \"requested_by\": \"<requested_by>\",\n  \"withdrawal_reason\": \"<withdrawal_reason>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

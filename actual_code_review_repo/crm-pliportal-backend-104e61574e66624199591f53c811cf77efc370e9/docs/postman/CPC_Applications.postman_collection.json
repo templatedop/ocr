@@ -1,0 +1,620 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - CPC Applications",
+    "_postman_id": "5e7dacae-363f-5bd6-a04a-0bdf1528be9c",
+    "description": "Scenario: CPC Applications. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Verify Customer OTP (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/verify-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "verify-otp"
+          ],
+          "variable": []
+        },
+        "description": "Verify Customer OTP (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"request_id\": \"{{request_id}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Customer OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/verify-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "verify-otp"
+          ],
+          "variable": []
+        },
+        "description": "Verify Customer OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"request_id\": \"{{request_id}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Approve CPC Application",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/cpc/applications/{{id}}/approve",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "cpc",
+            "applications",
+            "{{id}}",
+            "approve"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{id}}"
+            }
+          ]
+        },
+        "description": "Approve CPC Application",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"review_notes\": \"<review_notes>\",\n  \"reviewed_by\": {{qc_user}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Reject CPC Application",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/cpc/applications/{{id}}/reject",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "cpc",
+            "applications",
+            "{{id}}",
+            "reject"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{id}}"
+            }
+          ]
+        },
+        "description": "Reject CPC Application",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rejection_reason\": \"<rejection_reason>\",\n  \"review_notes\": \"<review_notes>\",\n  \"reviewed_by\": {{qc_user}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET List CPC Applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/cpc/applications?skip=1&limit=1&orderBy=<orderBy>&sortType=<sortType>&status=<status>",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "cpc",
+            "applications"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "skip",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "orderBy",
+              "value": "<orderBy>",
+              "disabled": true
+            },
+            {
+              "key": "sortType",
+              "value": "<sortType>",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "List CPC Applications"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get CPC Application By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/cpc/applications/{{id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "cpc",
+            "applications",
+            "{{id}}"
+          ],
+          "variable": [
+            {
+              "key": "id",
+              "value": "{{id}}"
+            }
+          ]
+        },
+        "description": "Get CPC Application By ID"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer Photo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/{{customer_id}}/photo",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "{{customer_id}}",
+            "photo"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Customer Photo"
+      },
+      "response": []
+    },
+    {
+      "name": "GET CPC Work Queue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cpc/queue?status=<status>&request_type=<request_type>&sla_status=<sla_status>&assigned_to=<assigned_to>&office_id={{office_id}}&page=1&page_size=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cpc",
+            "queue"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "status",
+              "value": "<status>",
+              "disabled": true
+            },
+            {
+              "key": "request_type",
+              "value": "<request_type>",
+              "disabled": true
+            },
+            {
+              "key": "sla_status",
+              "value": "<sla_status>",
+              "disabled": true
+            },
+            {
+              "key": "assigned_to",
+              "value": "<assigned_to>",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": true
+            },
+            {
+              "key": "page",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "page_size",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "CPC Work Queue"
+      },
+      "response": []
+    },
+    {
+      "name": "GET CPC Queue Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cpc/queue/stats?office_id={{office_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cpc",
+            "queue",
+            "stats"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "CPC Queue Stats"
+      },
+      "response": []
+    },
+    {
+      "name": "GET CPC SLA Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cpc/sla-dashboard?office_id={{office_id}}&sla_status=<sla_status>",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cpc",
+            "sla-dashboard"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": true
+            },
+            {
+              "key": "sla_status",
+              "value": "<sla_status>",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "CPC SLA Dashboard"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create Customer Identity",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/create",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "create"
+          ],
+          "variable": []
+        },
+        "description": "Create Customer Identity",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Customer Details (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/verify",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "verify"
+          ],
+          "variable": []
+        },
+        "description": "Verify Customer Details (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date_of_birth\": \"<date_of_birth>\",\n  \"mobile\": \"<mobile>\",\n  \"policy_number\": \"<policy_number>\",\n  \"realm\": \"<realm>\",\n  \"user_email\": \"<user_email>\",\n  \"user_id\": \"<user_id>\",\n  \"user_name\": \"<user_name>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create Customer Identity",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/create",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "create"
+          ],
+          "variable": []
+        },
+        "description": "Create Customer Identity",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create Customer With Document",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/create-with-document",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "create-with-document"
+          ],
+          "variable": []
+        },
+        "description": "Create Customer With Document",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "data",
+              "value": "<data>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "created_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Customer Details",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/verify",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "verify"
+          ],
+          "variable": []
+        },
+        "description": "Verify Customer Details",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date_of_birth\": \"<date_of_birth>\",\n  \"mobile\": \"<mobile>\",\n  \"policy_number\": \"<policy_number>\",\n  \"realm\": \"<realm>\",\n  \"user_email\": \"<user_email>\",\n  \"user_id\": \"<user_id>\",\n  \"user_name\": \"<user_name>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

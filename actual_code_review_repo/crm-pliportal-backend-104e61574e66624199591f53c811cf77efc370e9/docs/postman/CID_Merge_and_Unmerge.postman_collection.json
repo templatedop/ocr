@@ -1,0 +1,986 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - CID Merge and Unmerge",
+    "_postman_id": "608c1da2-782c-55f1-b328-17d3e1f9742c",
+    "description": "Scenario: CID Merge and Unmerge. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Initiate CID Merge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/initiate",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "initiate"
+          ],
+          "variable": []
+        },
+        "description": "Initiate CID Merge",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "primary_customer_id",
+              "value": "1",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "channel",
+              "value": "Portal",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "auth_method",
+              "value": "MANUAL",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "product_type",
+              "value": "<product_type>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "primary_policy_number",
+              "value": "<primary_policy_number>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "items",
+              "value": "<items>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "joint_life_insured",
+              "value": "<joint_life_insured>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "attribute_override_confirmed",
+              "value": "False",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "initiated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Initiate CID Unmerge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/initiate",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "initiate"
+          ],
+          "variable": []
+        },
+        "description": "Initiate CID Unmerge",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "primary_customer_id",
+              "value": "1",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "channel",
+              "value": "Portal",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "auth_method",
+              "value": "MANUAL",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "primary_policy_number",
+              "value": "<primary_policy_number>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "merged_list",
+              "value": "<merged_list>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "reason_code",
+              "value": "<reason_code>",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "reason_text",
+              "value": "<reason_text>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "initiated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "if (j && j.data && j.data.request_id) pm.collectionVariables.set('request_id', j.data.request_id);",
+              "if (j && j.data && j.data.ticket_number) pm.collectionVariables.set('ticket_number', j.data.ticket_number);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST Verify CID Merge OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/{{request_id}}/verify-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "{{request_id}}",
+            "verify-otp"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Verify CID Merge OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"otp_ref\": \"<otp_ref>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify CID Unmerge OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/{{request_id}}/verify-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "{{request_id}}",
+            "verify-otp"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Verify CID Unmerge OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"otp_ref\": \"<otp_ref>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Submit CID Merge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/{{request_id}}/submit",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "{{request_id}}",
+            "submit"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Submit CID Merge",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "submitted_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "declaration",
+              "value": "False",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Submit CID Unmerge",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/{{request_id}}/submit",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "{{request_id}}",
+            "submit"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Submit CID Unmerge",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "reason_code",
+              "value": "<reason_code>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "reason_text",
+              "value": "<reason_text>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "submitted_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "declaration",
+              "value": "False",
+              "type": "text",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Merge Data Entry",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/{{request_id}}/data-entry",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "{{request_id}}",
+            "data-entry"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Merge Data Entry",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_primary_policy_number",
+              "value": "<new_primary_policy_number>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_product_type",
+              "value": "<new_product_type>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_joint_life_insured",
+              "value": "<new_joint_life_insured>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_attribute_override_confirmed",
+              "value": "False",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_items",
+              "value": "<new_items>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "missing_documents",
+              "value": "['<missing_documents>']",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "remarks",
+              "value": "<remarks>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Unmerge Data Entry",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/{{request_id}}/data-entry",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "{{request_id}}",
+            "data-entry"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Unmerge Data Entry",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "document_type",
+              "value": "GAZETTE_NOTIFICATION",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "uploaded_by",
+              "value": "{{uploader}}",
+              "type": "text",
+              "disabled": false
+            },
+            {
+              "key": "new_primary_policy_number",
+              "value": "<new_primary_policy_number>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_reason_code",
+              "value": "<new_reason_code>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_reason_text",
+              "value": "<new_reason_text>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "new_merged_list",
+              "value": "<new_merged_list>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "description",
+              "value": "<description>",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "missing_documents",
+              "value": "['<missing_documents>']",
+              "type": "text",
+              "disabled": true
+            },
+            {
+              "key": "remarks",
+              "value": "<remarks>",
+              "type": "text",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST QC Review CID Merge/Unmerge",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid/{{request_id}}/qc-review",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid",
+            "{{request_id}}",
+            "qc-review"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "QC Review CID Merge/Unmerge",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"FORWARD\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"remarks\": \"<remarks>\",\n  \"reviewed_by\": {{qc_user}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Approve CID Merge",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/{{request_id}}/approve",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "{{request_id}}",
+            "approve"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Approve CID Merge",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved_by\": {{approver}},\n  \"decision\": \"APPROVE\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"rationale\": \"<rationale>\",\n  \"remarks\": \"<remarks>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Approve CID Unmerge",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/{{request_id}}/approve",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "{{request_id}}",
+            "approve"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Approve CID Unmerge",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved_by\": {{approver}},\n  \"decision\": \"APPROVE\",\n  \"missing_documents\": [\n    \"<missing_documents>\"\n  ],\n  \"rationale\": \"<rationale>\",\n  \"remarks\": \"<remarks>\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Search Merge Candidates",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-merge/candidates?primary_customer_id=1&query=<query>&by=<by>",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-merge",
+            "candidates"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "primary_customer_id",
+              "value": "1",
+              "disabled": false
+            },
+            {
+              "key": "query",
+              "value": "<query>",
+              "disabled": true
+            },
+            {
+              "key": "by",
+              "value": "<by>",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Search Merge Candidates"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Merged List for Unmerge",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/merged-list/{{customer_id}}?customer_id={{customer_id}}&primary_customer_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "merged-list",
+            "{{customer_id}}"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "primary_customer_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Get Merged List for Unmerge"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Evaluate Unmerge Eligibility",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/cid-unmerge/{{request_id}}/eligibility?user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "cid-unmerge",
+            "{{request_id}}",
+            "eligibility"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Evaluate Unmerge Eligibility",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

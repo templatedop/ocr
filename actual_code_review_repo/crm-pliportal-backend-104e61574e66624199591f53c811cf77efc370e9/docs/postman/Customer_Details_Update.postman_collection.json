@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Customer Details Update",
+    "_postman_id": "33defd75-b95b-5b0a-8699-e3353b0cadfd",
+    "description": "Scenario: Customer Details Update. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Match Customer DOB and Gender",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/customer/dob-gender/match?user_id=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "customer",
+            "dob-gender",
+            "match"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Match Customer DOB and Gender",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": {{customer_id}},\n  \"date_of_birth\": \"1988-04-15\",\n  \"gender\": \"MALE\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Update Customer Contact",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/policyissue/customer/editcontact?updated_by=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "policyissue",
+            "customer",
+            "editcontact"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Update Customer Contact",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"edited_email\": \"ravi.kumar@example.com\",\n  \"edited_mobile\": \"9876543210\",\n  \"ekyc_flag\": \"false\",\n  \"is_dob_editable\": true,\n  \"updated_by\": \"1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Update Customer Details",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/policyissue/customer/editdetails?updated_by=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "policyissue",
+            "customer",
+            "editdetails"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "updated_by",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Update Customer Details",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer_id\": \"{{customer_id}}\",\n  \"edited_aadhar\": \"234567890123\",\n  \"edited_dob\": \"1988-04-15\",\n  \"edited_gender\": \"MALE\",\n  \"edited_name\": \"Ravi Kumar Reddy\",\n  \"edited_pan\": \"ABCDE1234F\",\n  \"ekyc_flag\": \"false\",\n  \"is_dob_editable\": true,\n  \"updated_by\": \"1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

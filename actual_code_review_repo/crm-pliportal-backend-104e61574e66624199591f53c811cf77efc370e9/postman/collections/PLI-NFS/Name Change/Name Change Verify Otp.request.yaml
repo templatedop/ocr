@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/name-change/:request_id/verify-otp
+method: POST
+pathVariables:
+  request_id: 9f4c6a58-6b85-43cd-81c8-4126b601e603
+body:
+  type: json
+  content: "{\r
+
+    \  \"otp_code\": \"847291\",\r
+
+    \  \"txn_id\": \"UIDAI-TXN-20260313-001234\"\r
+
+    }"
+order: 3000

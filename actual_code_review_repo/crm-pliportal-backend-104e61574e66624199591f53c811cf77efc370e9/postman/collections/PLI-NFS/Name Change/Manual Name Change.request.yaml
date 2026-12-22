@@ -1,0 +1,31 @@
+$kind: http-request
+url: http://localhost:8080/v1/nfs/name-change/initiate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"customer_id\": \"550e8400-e29b-41d4-a716-446655140000\",\r
+
+    \  \"policy_number\": \"PLI-2024-001254\",\r
+
+    \  \"auth_method\": \"MANUAL\",\r
+
+    \  \"new_name\": {\r
+
+    \    \"salutation\": \"Mr\",\r
+
+    \    \"first_name\": \"Rajesh\",\r
+
+    \    \"middle_name\": \"Kumar\",\r
+
+    \    \"last_name\": \"Sharma\"\r
+
+    \  },\r
+
+    \  \"channel\": \"PostOffice\",\r
+
+    \  \"office_code\": \"DEL-001\"\r
+
+    }"
+order: 2000

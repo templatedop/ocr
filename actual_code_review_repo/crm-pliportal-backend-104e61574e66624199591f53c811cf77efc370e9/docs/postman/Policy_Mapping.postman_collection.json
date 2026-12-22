@@ -1,0 +1,1216 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Policy Mapping",
+    "_postman_id": "4ef2fe71-e8b4-550a-8e97-0a07ebf7889a",
+    "description": "Scenario: Policy Mapping. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "POST Request OTP for customer ID search (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/search/mobile/verify-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "search",
+            "mobile",
+            "verify-otp"
+          ],
+          "variable": []
+        },
+        "description": "Request OTP for customer ID search (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"request_id\": \"{{request_id}}\",\n  \"request_type\": \"<request_type>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Request OTP for customer ID search",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/customer/search/mobile/verify-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "customer",
+            "search",
+            "mobile",
+            "verify-otp"
+          ],
+          "variable": []
+        },
+        "description": "Request OTP for customer ID search",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp\": \"<otp>\",\n  \"request_id\": \"{{request_id}}\",\n  \"request_type\": \"<request_type>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/otp/{{request_id}}/verify-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "otp",
+            "{{request_id}}",
+            "verify-otp"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Verify OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"otp_code\": \"<otp_code>\",\n  \"txn_id\": \"<txn_id>\",\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Send Customer ID by Mobile (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/mobile/send-id/{{mobile_number}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "mobile",
+            "send-id",
+            "{{mobile_number}}"
+          ],
+          "variable": [
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}"
+            }
+          ]
+        },
+        "description": "Send Customer ID by Mobile (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Details with Customer Info by Customer_id (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/policy/customer-mapping/{{customer_id}}/details",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Policy Details with Customer Info by Customer_id (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get All Policy Details with Customer Info by Customer_id (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/policy/customer-mapping/{{customer_id}}/details-all",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details-all"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get All Policy Details with Customer Info by Customer_id (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Details with Customer Info and ECMS by Customer_id (CRM Alias)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/policy/customer-mapping/{{customer_id}}/details-ecms",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details-ecms"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Policy Details with Customer Info and ECMS by Customer_id (CRM Alias)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get My Policies (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/policy/customer/{{customer_id}}/summary",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "policy",
+            "customer",
+            "{{customer_id}}",
+            "summary"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get My Policies (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Send Customer ID by Mobile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/mobile/send-id/{{mobile_number}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "mobile",
+            "send-id",
+            "{{mobile_number}}"
+          ],
+          "variable": [
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}"
+            }
+          ]
+        },
+        "description": "Send Customer ID by Mobile"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer by Mobile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/mobile/{{mobile_number}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "mobile",
+            "{{mobile_number}}"
+          ],
+          "variable": [
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}"
+            }
+          ]
+        },
+        "description": "Get Customer by Mobile"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer Profile Summary by Customer_id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/profile/{{customer_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "profile",
+            "{{customer_id}}"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Customer Profile Summary by Customer_id"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer by Request ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/search/{{request_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "search",
+            "{{request_id}}"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Get Customer by Request ID"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Customer by Policy Number",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer-mapping/policy/{{policy_number}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer-mapping",
+            "policy",
+            "{{policy_number}}"
+          ],
+          "variable": [
+            {
+              "key": "policy_number",
+              "value": "{{policy_number}}"
+            }
+          ]
+        },
+        "description": "Get Customer by Policy Number"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Details by Customer_id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer-mapping/{{customer_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Policy Details by Customer_id"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Details with Customer Info by Customer_id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer-mapping/{{customer_id}}/details",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Policy Details with Customer Info by Customer_id"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get All Policy Details with Customer Info by Customer_id",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer-mapping/{{customer_id}}/details-all",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details-all"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get All Policy Details with Customer Info by Customer_id"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Details with Customer Info and ECMS by Customer_id (Alias)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer-mapping/{{customer_id}}/details-ecms",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer-mapping",
+            "{{customer_id}}",
+            "details-ecms"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get Policy Details with Customer Info and ECMS by Customer_id (Alias)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get My Policies",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/customer/{{customer_id}}/summary",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "customer",
+            "{{customer_id}}",
+            "summary"
+          ],
+          "variable": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}"
+            }
+          ]
+        },
+        "description": "Get My Policies"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Get Policy Summary by Policy Number",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/policy/{{policy_number}}/summary",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "policy",
+            "{{policy_number}}",
+            "summary"
+          ],
+          "variable": [
+            {
+              "key": "policy_number",
+              "value": "{{policy_number}}"
+            }
+          ]
+        },
+        "description": "Get Policy Summary by Policy Number"
+      },
+      "response": []
+    },
+    {
+      "name": "POST Search Customer by Criteria (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/search?customer_id={{customer_id}}&customer_id={{customer_id}}&mobile_number={{mobile_number}}&mobile_number={{mobile_number}}&mobile=<mobile>&mobile=<mobile>&email=<email>&email=<email>&email_id=<email_id>&email_id=<email_id>&aadhaar_number=<aadhaar_number>&aadhaar_number=<aadhaar_number>&aadhaar=<aadhaar>&aadhaar=<aadhaar>&aadhar=<aadhar>&aadhar=<aadhar>&pan_number=<pan_number>&pan_number=<pan_number>&pan=<pan>&pan=<pan>&first_name=<first_name>&first_name=<first_name>&last_name=<last_name>&last_name=<last_name>&name=<name>&name=<name>&dob=<dob>&dob=<dob>&date_of_birth=<date_of_birth>&date_of_birth=<date_of_birth>&user_id,omitempty=1&user_id=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "search"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile",
+              "value": "<mobile>",
+              "disabled": true
+            },
+            {
+              "key": "mobile",
+              "value": "<mobile>",
+              "disabled": true
+            },
+            {
+              "key": "email",
+              "value": "<email>",
+              "disabled": true
+            },
+            {
+              "key": "email",
+              "value": "<email>",
+              "disabled": true
+            },
+            {
+              "key": "email_id",
+              "value": "<email_id>",
+              "disabled": true
+            },
+            {
+              "key": "email_id",
+              "value": "<email_id>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar_number",
+              "value": "<aadhaar_number>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar_number",
+              "value": "<aadhaar_number>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar",
+              "value": "<aadhaar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar",
+              "value": "<aadhaar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhar",
+              "value": "<aadhar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhar",
+              "value": "<aadhar>",
+              "disabled": true
+            },
+            {
+              "key": "pan_number",
+              "value": "<pan_number>",
+              "disabled": true
+            },
+            {
+              "key": "pan_number",
+              "value": "<pan_number>",
+              "disabled": true
+            },
+            {
+              "key": "pan",
+              "value": "<pan>",
+              "disabled": true
+            },
+            {
+              "key": "pan",
+              "value": "<pan>",
+              "disabled": true
+            },
+            {
+              "key": "first_name",
+              "value": "<first_name>",
+              "disabled": true
+            },
+            {
+              "key": "first_name",
+              "value": "<first_name>",
+              "disabled": true
+            },
+            {
+              "key": "last_name",
+              "value": "<last_name>",
+              "disabled": true
+            },
+            {
+              "key": "last_name",
+              "value": "<last_name>",
+              "disabled": true
+            },
+            {
+              "key": "name",
+              "value": "<name>",
+              "disabled": true
+            },
+            {
+              "key": "name",
+              "value": "<name>",
+              "disabled": true
+            },
+            {
+              "key": "dob",
+              "value": "<dob>",
+              "disabled": true
+            },
+            {
+              "key": "dob",
+              "value": "<dob>",
+              "disabled": true
+            },
+            {
+              "key": "date_of_birth",
+              "value": "<date_of_birth>",
+              "disabled": true
+            },
+            {
+              "key": "date_of_birth",
+              "value": "<date_of_birth>",
+              "disabled": true
+            },
+            {
+              "key": "user_id,omitempty",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Search Customer by Criteria (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"aadhaar\": \"<aadhaar>\",\n  \"aadhaar_number\": \"<aadhaar_number>\",\n  \"aadhar\": \"<aadhar>\",\n  \"customer_id\": {},\n  \"date_of_birth\": \"<date_of_birth>\",\n  \"dob\": \"<dob>\",\n  \"email\": \"<email>\",\n  \"email_id\": \"<email_id>\",\n  \"first_name\": \"<first_name>\",\n  \"last_name\": \"<last_name>\",\n  \"mobile\": \"<mobile>\",\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"name\": \"<name>\",\n  \"pan\": \"<pan>\",\n  \"pan_number\": \"<pan_number>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Request OTP for customer ID search (CRM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/crm/customer/search/mobile/request-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "customer",
+            "search",
+            "mobile",
+            "request-otp"
+          ],
+          "variable": []
+        },
+        "description": "Request OTP for customer ID search (CRM)",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Search Customer by Criteria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/customer/search?customer_id={{customer_id}}&customer_id={{customer_id}}&mobile_number={{mobile_number}}&mobile_number={{mobile_number}}&mobile=<mobile>&mobile=<mobile>&email=<email>&email=<email>&email_id=<email_id>&email_id=<email_id>&aadhaar_number=<aadhaar_number>&aadhaar_number=<aadhaar_number>&aadhaar=<aadhaar>&aadhaar=<aadhaar>&aadhar=<aadhar>&aadhar=<aadhar>&pan_number=<pan_number>&pan_number=<pan_number>&pan=<pan>&pan=<pan>&first_name=<first_name>&first_name=<first_name>&last_name=<last_name>&last_name=<last_name>&name=<name>&name=<name>&dob=<dob>&dob=<dob>&date_of_birth=<date_of_birth>&date_of_birth=<date_of_birth>&user_id,omitempty=1&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "customer",
+            "search"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "customer_id",
+              "value": "{{customer_id}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}",
+              "disabled": true
+            },
+            {
+              "key": "mobile",
+              "value": "<mobile>",
+              "disabled": true
+            },
+            {
+              "key": "mobile",
+              "value": "<mobile>",
+              "disabled": true
+            },
+            {
+              "key": "email",
+              "value": "<email>",
+              "disabled": true
+            },
+            {
+              "key": "email",
+              "value": "<email>",
+              "disabled": true
+            },
+            {
+              "key": "email_id",
+              "value": "<email_id>",
+              "disabled": true
+            },
+            {
+              "key": "email_id",
+              "value": "<email_id>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar_number",
+              "value": "<aadhaar_number>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar_number",
+              "value": "<aadhaar_number>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar",
+              "value": "<aadhaar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhaar",
+              "value": "<aadhaar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhar",
+              "value": "<aadhar>",
+              "disabled": true
+            },
+            {
+              "key": "aadhar",
+              "value": "<aadhar>",
+              "disabled": true
+            },
+            {
+              "key": "pan_number",
+              "value": "<pan_number>",
+              "disabled": true
+            },
+            {
+              "key": "pan_number",
+              "value": "<pan_number>",
+              "disabled": true
+            },
+            {
+              "key": "pan",
+              "value": "<pan>",
+              "disabled": true
+            },
+            {
+              "key": "pan",
+              "value": "<pan>",
+              "disabled": true
+            },
+            {
+              "key": "first_name",
+              "value": "<first_name>",
+              "disabled": true
+            },
+            {
+              "key": "first_name",
+              "value": "<first_name>",
+              "disabled": true
+            },
+            {
+              "key": "last_name",
+              "value": "<last_name>",
+              "disabled": true
+            },
+            {
+              "key": "last_name",
+              "value": "<last_name>",
+              "disabled": true
+            },
+            {
+              "key": "name",
+              "value": "<name>",
+              "disabled": true
+            },
+            {
+              "key": "name",
+              "value": "<name>",
+              "disabled": true
+            },
+            {
+              "key": "dob",
+              "value": "<dob>",
+              "disabled": true
+            },
+            {
+              "key": "dob",
+              "value": "<dob>",
+              "disabled": true
+            },
+            {
+              "key": "date_of_birth",
+              "value": "<date_of_birth>",
+              "disabled": true
+            },
+            {
+              "key": "date_of_birth",
+              "value": "<date_of_birth>",
+              "disabled": true
+            },
+            {
+              "key": "user_id,omitempty",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Search Customer by Criteria",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"aadhaar\": \"<aadhaar>\",\n  \"aadhaar_number\": \"<aadhaar_number>\",\n  \"aadhar\": \"<aadhar>\",\n  \"customer_id\": {},\n  \"date_of_birth\": \"<date_of_birth>\",\n  \"dob\": \"<dob>\",\n  \"email\": \"<email>\",\n  \"email_id\": \"<email_id>\",\n  \"first_name\": \"<first_name>\",\n  \"last_name\": \"<last_name>\",\n  \"mobile\": \"<mobile>\",\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"name\": \"<name>\",\n  \"pan\": \"<pan>\",\n  \"pan_number\": \"<pan_number>\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Request OTP for customer ID search",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/customer/search/mobile/request-otp",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "customer",
+            "search",
+            "mobile",
+            "request-otp"
+          ],
+          "variable": []
+        },
+        "description": "Request OTP for customer ID search",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Resend OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/nfs/otp/{{request_id}}/resend-otp",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "nfs",
+            "otp",
+            "{{request_id}}",
+            "resend-otp"
+          ],
+          "variable": [
+            {
+              "key": "request_id",
+              "value": "{{request_id}}"
+            }
+          ]
+        },
+        "description": "Resend OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"updated_by\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Send Generic OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/otp/send?user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "otp",
+            "send"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Send Generic OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Verify Generic OTP",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/otp/verify?mobile_number={{mobile_number}}&request_id={{request_id}}&otp=<otp>&user_id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "otp",
+            "verify"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "mobile_number",
+              "value": "{{mobile_number}}",
+              "disabled": true
+            },
+            {
+              "key": "request_id",
+              "value": "{{request_id}}",
+              "disabled": true
+            },
+            {
+              "key": "otp",
+              "value": "<otp>",
+              "disabled": false
+            },
+            {
+              "key": "user_id",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Verify Generic OTP",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mobile_number\": \"{{mobile_number}}\",\n  \"otp\": \"<otp>\",\n  \"request_id\": \"{{request_id}}\",\n  \"user_id\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+-- 025_add_pending_qc_status.sql
+--
+-- Intermediate Quality Check (QC) stage for the manual NFS journeys.
+--
+-- The manual Address Change (WF-NFS-002) and manual Name Change (WF-NFS-004)
+-- workflows now route a request through a QC review pass BEFORE it reaches the
+-- approver. A request that has been submitted with documents lands in PENDING_QC.
+-- A QC reviewer either FORWARDs it to the approver (→ PENDING_APPROVAL) or sends
+-- it back for additional documents / data-entry corrections (→ PENDING_DOCUMENTS).
+-- After the customer re-submits, the request returns to PENDING_QC, not directly
+-- to the approver.
+--
+-- IMPORTANT — schema/type:
+--   The application reads/writes customer_core.service_request. The status column
+--   is the enum customer_core.request_status_enum (see migration 024). If your
+--   environment reports a different udt_schema.udt_name, replace it below:
+--
+--     SELECT data_type, udt_schema, udt_name
+--     FROM information_schema.columns
+--     WHERE table_name = 'service_request' AND column_name = 'status';
+--
+--   * data_type = 'USER-DEFINED' (enum): keep the ALTER TYPE below.
+--   * data_type = 'character varying' (VARCHAR): the enum ALTER is NOT needed;
+--     drop it and only adjust a CHECK constraint if one restricts allowed values.
+--
+-- IMPORTANT — transactions:
+--   ALTER TYPE ... ADD VALUE must NOT run inside a transaction block. If your
+--   migration runner wraps each file in a transaction, run this file with
+--   transactions disabled.
+
+ALTER TYPE customer_core.request_status_enum ADD VALUE IF NOT EXISTS 'PENDING_QC';

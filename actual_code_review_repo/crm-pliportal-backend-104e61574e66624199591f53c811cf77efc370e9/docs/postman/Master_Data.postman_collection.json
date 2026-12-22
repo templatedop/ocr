@@ -1,0 +1,336 @@
+{
+  "info": {
+    "name": "CRM PLI Portal - Master Data",
+    "_postman_id": "44bf53e4-4550-5ddc-84cf-72f531e2cac1",
+    "description": "Scenario: Master Data. Generated from docs/resolved_swagger.json by scripts/gen_postman.py. Run requests top to bottom; initiate calls store request_id / ticket_number automatically. Set channel_prefix to /cp (customer portal), /ap (agent portal) or /cg where applicable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET Employee / Advisor Details (bepis)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/advisor-emp-details/{{employee_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "advisor-emp-details",
+            "{{employee_id}}"
+          ],
+          "variable": [
+            {
+              "key": "employee_id",
+              "value": "{{employee_id}}"
+            }
+          ]
+        },
+        "description": "Employee / Advisor Details (bepis)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Bank by IFSC (bebankreconciliation)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/cddo-bankmaster/{{ifsc_code}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "cddo-bankmaster",
+            "{{ifsc_code}}"
+          ],
+          "variable": [
+            {
+              "key": "ifsc_code",
+              "value": "{{ifsc_code}}"
+            }
+          ]
+        },
+        "description": "Bank by IFSC (bebankreconciliation)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Deductor (TAN) by Office (betaxation) (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/deductor/by-office?office_id={{office_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "deductor",
+            "by-office"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Deductor (TAN) by Office (betaxation) (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Offices by Pincode (bemasterdata) (CRM)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/crm/offices/limited-details?pincode=<pincode>&office-type=<office-type>&skip=1&limit=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "crm",
+            "offices",
+            "limited-details"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "pincode",
+              "value": "<pincode>",
+              "disabled": false
+            },
+            {
+              "key": "office-type",
+              "value": "<office-type>",
+              "disabled": true
+            },
+            {
+              "key": "skip",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Offices by Pincode (bemasterdata) (CRM)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Deductor (TAN) by Office (betaxation)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/deductor/by-office?office_id={{office_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "deductor",
+            "by-office"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Deductor (TAN) by Office (betaxation)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Office Details (beimspolicyissue)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/office?office_id={{office_id}}",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "office"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office_id",
+              "value": "{{office_id}}",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Office Details (beimspolicyissue)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Offices by Pincode (bemasterdata)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/offices/limited-details?pincode=<pincode>&office-type=<office-type>&skip=1&limit=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "offices",
+            "limited-details"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "pincode",
+              "value": "<pincode>",
+              "disabled": false
+            },
+            {
+              "key": "office-type",
+              "value": "<office-type>",
+              "disabled": true
+            },
+            {
+              "key": "skip",
+              "value": "1",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "1",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Offices by Pincode (bemasterdata)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Head Office by Pincode (bemasterdata)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/offices/pincode-ho?pincode=<pincode>",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "offices",
+            "pincode-ho"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "pincode",
+              "value": "<pincode>",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Head Office by Pincode (bemasterdata)"
+      },
+      "response": []
+    },
+    {
+      "name": "GET Office Urban/Rural (bemasterdata)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}{{channel_prefix}}/offices2/urban-rural?office-id=1",
+          "host": [
+            "{{base_url}}{{channel_prefix}}"
+          ],
+          "path": [
+            "offices2",
+            "urban-rural"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "office-id",
+              "value": "1",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "Office Urban/Rural (bemasterdata)"
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/v1"
+    },
+    {
+      "key": "channel_prefix",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": "100000001"
+    },
+    {
+      "key": "office_id",
+      "value": "17102077"
+    },
+    {
+      "key": "qc_user",
+      "value": "900001"
+    },
+    {
+      "key": "approver",
+      "value": "900002"
+    },
+    {
+      "key": "uploader",
+      "value": "900001"
+    },
+    {
+      "key": "mobile_number",
+      "value": "9886557929"
+    },
+    {
+      "key": "request_id",
+      "value": ""
+    },
+    {
+      "key": "ticket_number",
+      "value": ""
+    }
+  ]
+}

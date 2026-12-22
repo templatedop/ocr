@@ -1,0 +1,8 @@
+.zencoder/
+.zenflow/
+.gocache/
+
+
+# Compiled binaries
+*.exe
+*.bak

@@ -1,0 +1,28 @@
+-- 024_add_failed_status.sql
+--
+-- Point 5: introduce a terminal FAILED status for service requests.
+--
+-- A request is moved to FAILED by the NFS change workflows when an UNHANDLED
+-- failure occurs AFTER the request has been created (a genuine activity error, as
+-- opposed to the graceful outcomes DOCUMENTS_EXPIRED / REJECTED). Keeping FAILED
+-- separate preserves the meaning of WITHDRAWN and REJECTED.
+--
+-- IMPORTANT — schema/type:
+--   The application reads/writes customer_core.service_request. Confirm the actual
+--   type of the status column before running this migration:
+--
+--     SELECT data_type, udt_schema, udt_name
+--     FROM information_schema.columns
+--     WHERE table_name = 'service_request' AND column_name = 'status';
+--
+--   * If data_type = 'USER-DEFINED' (an enum): keep the ALTER TYPE below, replacing
+--     customer_core.request_status_enum with the udt_schema.udt_name reported above.
+--   * If data_type = 'character varying' (VARCHAR): the enum ALTER is NOT needed.
+--     Drop it; only adjust a CHECK constraint if one restricts the allowed values.
+--
+-- IMPORTANT — transactions:
+--   ALTER TYPE ... ADD VALUE must NOT run inside a transaction block. If your
+--   migration runner wraps each file in a transaction, run this file with
+--   transactions disabled.
+
+ALTER TYPE customer_core.request_status_enum ADD VALUE IF NOT EXISTS 'FAILED';

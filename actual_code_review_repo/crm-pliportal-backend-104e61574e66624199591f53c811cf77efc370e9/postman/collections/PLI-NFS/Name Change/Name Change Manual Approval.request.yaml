@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8080 /v1/nfs/name-change/:request_id/approve
+method: POST
+pathVariables:
+  request_id: a1d5e4d2-d1fb-4c7c-b53b-d480c6e74a9b
+body:
+  type: json
+  content: "{\r
+
+    \  \"decision\": \"APPROVE\",\r
+
+    \  \"approved_by\": \"CPC-OFF-001\",\r
+
+    \  \"remarks\": \"All documents verified and found in order\"\r
+
+    }"
+order: 5000

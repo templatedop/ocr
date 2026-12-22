@@ -1,0 +1,8 @@
+{
+  "customer_id": "5e84bfae-cade-49f8-a196-336d152a65e2",
+  "flag_type": "KYC",
+  "new_value": "VERIFIED",
+  "kyc_level": "HIGH",
+  "reason": "testing",
+  "source": "temporal-cli"
+}

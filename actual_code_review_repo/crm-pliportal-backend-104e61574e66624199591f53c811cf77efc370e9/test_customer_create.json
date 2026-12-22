@@ -1,0 +1,75 @@
+{
+  "idempotency_key": "test-001",
+  "product_type": "PLI",
+  "identity": {
+    "first_name": "John",
+    "middle_name": "Doe",
+    "last_name": "Smith",
+    "dob": "1990-01-15",
+    "gender": "MALE",
+    "nationality": "INDIAN",
+    "country_of_residence": "INDIA",
+    "marital_status": "SINGLE",
+    "salutation": "MR",
+    "is_insured_proposer_same": true
+  },
+  "documents": {
+    "aadhaar_masked": "1234-5678-9012",
+    "pan_number": "ABCDE1234F"
+  },
+  "addresses": [
+    {
+      "address_type": "PERMANENT",
+      "line1": "123 Main Street",
+      "line2": "Apartment 4B",
+      "village": "Central Village",
+      "mandal": "North Mandal",
+      "city": "Mumbai",
+      "district": "Greater Mumbai",
+      "state": "Maharashtra",
+      "country": "India",
+      "pincode": "400001"
+    }
+  ],
+  "contacts": [
+    {
+      "contact_type": "MOBILE",
+      "contact_value": "+919876543210",
+      "is_primary": true
+    },
+    {
+      "contact_type": "EMAIL",
+      "contact_value": "john.smith@example.com",
+      "is_primary": false
+    }
+  ],
+  "employment": {
+    "occupation": "Software Engineer",
+    "organization": "Tech India Pvt Ltd",
+    "designation": "Senior Engineer",
+    "date_of_entry": "2020-01-01",
+    "monthly_income": 75000.0,
+    "qualification": "B.Tech"
+  },
+  "bank_accounts": [
+    {
+      "account_number": "1234567890123456",
+      "ifsc_code": "SBIN0001234",
+      "bank_name": "State Bank of India",
+      "branch_name": "Mumbai Main Branch",
+      "account_type": "SAVINGS",
+      "purpose": "PREMIUM_PAYMENT",
+      "is_primary": true
+    }
+  ],
+  "preferences": [
+    {
+      "key": "preferredLanguage",
+      "value": "English"
+    },
+    {
+      "key": "preferredContactTime",
+      "value": "evening"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+$kind: http-request
+url: http://localhost:8081/v1/nfs/name-change/:request_id/submit
+method: POST
+pathVariables:
+  request_id: 53bbe61b-85ad-42d2-8030-b5d31c08772c
+body:
+  type: json
+  content: "{\r
+
+    \  \"uploaded_documents\": [\r
+
+    \    \"660e8400-e29b-41d4-a716-446655440001\",\r
+
+    \    \"660e8400-e29b-41d4-a716-446655440002\"\r
+
+    \  ],\r
+
+    \  \"declaration\": true,\r
+
+    \  \"submitted_by\": \"AGT-00123\"\r
+
+    }"
+order: 7000
