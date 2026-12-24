@@ -1,3 +1,16 @@
+diff --git a/cmd/opencodereview/analysis_output.go b/cmd/opencodereview/analysis_output.go
+index 881729a6..3ac75d83 100644
+--- a/cmd/opencodereview/analysis_output.go
++++ b/cmd/opencodereview/analysis_output.go
+@@ -98,7 +98,7 @@ func analysisStopReason(reason string) string {
+ 	if reason == "" || reason == "none" {
+ 		return ""
+ 	}
+-	for _, stop := range []llmloop.MainLoopStop{llmloop.StopMaxRounds, llmloop.StopEmptyRounds, llmloop.StopCompression, llmloop.StopTokenBudget} {
++	for _, stop := range []llmloop.MainLoopStop{llmloop.StopMaxRounds, llmloop.StopEmptyRounds, llmloop.StopCompression, llmloop.StopTokenBudget, llmloop.StopOutputLimit, llmloop.StopRepeating} {
+ 		if reason == stop.String() {
+ 			return stop.Reason()
+ 		}
 diff --git a/cmd/opencodereview/analysis_test.go b/cmd/opencodereview/analysis_test.go
 index 88afdcae..962ca4fc 100644
 --- a/cmd/opencodereview/analysis_test.go
@@ -430,6 +443,19 @@ index ad3eebcb..c73514f8 100644
  	cmd.Flags().BoolVar(&opts.noSummary, "no-summary", false, "skip the post-run PROJECT_SUMMARY_TASK")
  	cmd.Flags().StringVar(&opts.batch, "batch", "", "override BATCH_STRATEGY: none | by-language | by-directory")
  	addProviderFlag(cmd, &opts.provider)
+diff --git a/cmd/opencodereview/workspace_tools_test.go b/cmd/opencodereview/workspace_tools_test.go
+index 3898ca9c..0c454035 100644
+--- a/cmd/opencodereview/workspace_tools_test.go
++++ b/cmd/opencodereview/workspace_tools_test.go
+@@ -756,7 +756,7 @@ func TestWorkspaceToolsReachModelAndManifest(test *testing.T) {
+ 			if !strings.Contains(seen["new-read"], "Value = 3") {
+ 				test.Errorf("new tool read staged content: %q", seen["new-read"])
+ 			}
+-			const wantLiteralMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
++			const wantLiteralMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true.\nThe source of an external module is not in this repository, so searching again for its code will not find it."
+ 			if got := seen["literal-miss"]; got != wantLiteralMiss {
+ 				test.Errorf("literal search miss sent to model: got %q, want %q", got, wantLiteralMiss)
+ 			}
 diff --git a/internal/agent/agent.go b/internal/agent/agent.go
 index 7e61f1dd..e1f4b6c5 100644
 --- a/internal/agent/agent.go
@@ -1198,34 +1224,42 @@ index 00000000..077d37e5
 +	}
 +}
 diff --git a/internal/llmloop/loop.go b/internal/llmloop/loop.go
-index 4ec647c1..24e8fb55 100644
+index 4ec647c1..3bd93641 100644
 --- a/internal/llmloop/loop.go
 +++ b/internal/llmloop/loop.go
-@@ -236,6 +236,9 @@ const (
+@@ -236,6 +236,13 @@ const (
  	// was already exceeded when the next round was about to start. This is a
  	// declared budget limit, like StopMaxRounds.
  	StopTokenBudget
 +	// StopOutputLimit — the empty rounds were replies cut off at the output
 +	// token limit, so the fix is a larger limit or less thinking, not a retry.
 +	StopOutputLimit
++	// StopRepeating — several rounds in a row only repeated lookups whose
++	// results were already in the conversation. The final round follows, as
++	// for StopMaxRounds, and may still complete the task.
++	StopRepeating
  )
  
  // String names the stop for diagnostics — telemetry attributes, log lines and
-@@ -253,6 +256,8 @@ func (s MainLoopStop) String() string {
+@@ -253,6 +260,10 @@ func (s MainLoopStop) String() string {
  		return "compression"
  	case StopTokenBudget:
  		return "token_budget"
 +	case StopOutputLimit:
 +		return "output_limit"
++	case StopRepeating:
++		return "repeated_calls"
  	default:
  		return fmt.Sprintf("MainLoopStop(%d)", int(s))
  	}
-@@ -284,11 +289,18 @@ func (s MainLoopStop) Reason() string {
+@@ -284,11 +295,20 @@ func (s MainLoopStop) Reason() string {
  		return "stopped because context compression exceeded its threshold"
  	case StopTokenBudget:
  		return "reached the aggregate token budget before finishing"
 +	case StopOutputLimit:
 +		return "replies were cut off at the output token limit before any tool call"
++	case StopRepeating:
++		return "kept repeating lookups it already had the results of"
  	default:
  		return fmt.Sprintf("main task stopped for an unrecognized reason (stop=%d)", int(s))
  	}
@@ -1239,15 +1273,17 @@ index 4ec647c1..24e8fb55 100644
  func (r *Runner) Run(ctx context.Context, messages []llm.Message, taskKey string) (RunResult, error) {
  	completed, stop, err := r.runMainTask(ctx, messages, taskKey)
  	return RunResult{Completed: completed, StopReason: stop}, err
-@@ -305,6 +317,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+@@ -305,6 +325,9 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
  	toolReqCount := r.task.MaxRounds
  	const maxConsecutiveEmptyRounds = 3
  	consecutiveEmptyRounds := 0
++	repeats := newRepeatGuard()
++	repeatRounds := 0
 +	outputLimit := r.task.MaxCompletionTokens
  	sessionID := uuid.NewString()
  
  	// Async compression is owned by this conversation alone; the deferred
-@@ -348,7 +361,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+@@ -348,7 +371,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
  			Model:     r.deps.Model,
  			Messages:  messages,
  			Tools:     r.task.ToolDefs,
@@ -1256,7 +1292,7 @@ index 4ec647c1..24e8fb55 100644
  			SessionID: sessionID,
  		}
  		resp, err := r.deps.LLMClient.CompletionsWithCtx(reqCtx, request)
-@@ -387,9 +400,13 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+@@ -387,9 +410,13 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
  		if len(calls) == 0 {
  			// Text alone makes no progress; otherwise retries can run until the deadline.
  			consecutiveEmptyRounds++
@@ -1270,7 +1306,7 @@ index 4ec647c1..24e8fb55 100644
  				break
  			}
  			fmt.Fprintf(stdout.Writer(), "[ocr] No tool calls parsed for %s, retrying...\n", taskKey)
-@@ -403,7 +420,14 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+@@ -403,7 +430,14 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
  				stop = nextStop
  				break
  			}
@@ -1286,10 +1322,53 @@ index 4ec647c1..24e8fb55 100644
  			continue
  		}
  
-@@ -479,6 +503,15 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+@@ -415,8 +449,16 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+ 		// without a reasoning channel leave it empty.
+ 		// Reasoning is turn-level, so all tool calls in this turn share it.
+ 		thinking := resp.ReasoningContent()
++		repeated := 0
+ 		for _, call := range calls {
++			if repeats.repeats(call, messages) {
++				repeated++
++				hasValidResult = true
++				results = append(results, ToolCallResult{ToolCallID: call.ID, Name: call.Function.Name, Result: repeatMessage})
++				continue
++			}
+ 			cp := r.executeTool(ctx, request.Tools, taskKey, call, rec, thinking)
++			repeats.remember(call, cp.Content)
+ 			if cp.Action == Fail {
+ 				return false, StopNone, fmt.Errorf("task failed: %s", cp.Content)
+ 			} else if cp.Action == Complete {
+@@ -461,6 +503,15 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+ 			stop = nextStop
+ 			break
+ 		}
++		if repeated == len(calls) {
++			repeatRounds++
++		} else {
++			repeatRounds = 0
++		}
++		if repeatRounds >= maxRepeatRounds {
++			stop = StopRepeating
++			break
++		}
+ 	}
+ 
+ 	// The grace round after a spent budget is the last chance to finish the
+@@ -470,6 +521,8 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
+ 	switch stop {
+ 	case StopCompression:
+ 		fmt.Fprintf(stdout.Writer(), "[ocr] Context compression exceeded threshold for %s, stopping.\n", taskKey)
++	case StopRepeating:
++		fmt.Fprintf(stdout.Writer(), "[ocr] Repeated the same lookups for %s, asking for the final result.\n", taskKey)
+ 	case StopMaxRounds:
+ 		fmt.Fprintf(stdout.Writer(), "[ocr] Max tool requests reached for %s.\n", taskKey)
+ 	case StopTokenBudget:
+@@ -479,7 +532,16 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
  			fmt.Fprintf(stdout.Writer(), "[ocr] Token budget exceeded (used %d > budget %d) for %s.\n", r.TotalTokensUsed(), r.deps.MaxTokensBudget, taskKey)
  		}
  	}
+-	if stop == StopMaxRounds || stop == StopTokenBudget {
 +	if stop == StopOutputLimit {
 +		// The model may hold findings it never got to send. Completion is
 +		// ignored: no reply reached a tool call, so the review did not finish.
@@ -1299,9 +1378,20 @@ index 4ec647c1..24e8fb55 100644
 +		}
 +		return false, stop, err
 +	}
- 	if stop == StopMaxRounds || stop == StopTokenBudget {
++	if stop == StopMaxRounds || stop == StopTokenBudget || stop == StopRepeating {
  		completed, finalStop, err := r.runGraceRound(ctx, messages, taskKey, sessionID, started, stop)
  		if !r.task.Grace.ReportErrors {
+ 			return completed, finalStop, nil
+@@ -514,6 +576,9 @@ func (r *Runner) runGraceRound(ctx context.Context, messages []llm.Message, task
+ 	}
+ 
+ 	messages = append(messages, r.task.Grace.Messages...)
++	if stop == StopRepeating {
++		messages = append(messages, llm.NewTextMessage("user", repeatFinalMessage))
++	}
+ 
+ 	if ctx.Err() != nil {
+ 		fmt.Fprintf(stdout.Writer(), "[ocr] Grace round skipped for %s: context cancelled\n", taskKey)
 diff --git a/internal/llmloop/output_limit_test.go b/internal/llmloop/output_limit_test.go
 new file mode 100644
 index 00000000..e990ed3c
@@ -1429,31 +1519,252 @@ index 00000000..e990ed3c
 +		t.Error("a file whose replies were all cut off must not count as reviewed")
 +	}
 +}
+diff --git a/internal/llmloop/repeat.go b/internal/llmloop/repeat.go
+new file mode 100644
+index 00000000..73c45c3f
+--- /dev/null
++++ b/internal/llmloop/repeat.go
+@@ -0,0 +1,76 @@
++// SPDX-License-Identifier: Apache-2.0
++// Copyright 2026 alibaba/open-code-review Contributors
++
++package llmloop
++
++import (
++	"encoding/json"
++	"fmt"
++	"strings"
++
++	"github.com/alibaba/open-code-review/internal/llm"
++	"github.com/alibaba/open-code-review/internal/tool"
++)
++
++// maxRepeatRounds is how many rounds in a row may consist only of lookups the
++// model already made before the conversation goes to its final round.
++const maxRepeatRounds = 3
++
++const repeatMessage = "You already made this exact call and its result is still in this conversation. " +
++	"The code has not changed, so the answer is the same. Do not repeat it. " +
++	"Look up something else, submit a finding, or call task_done."
++
++const repeatFinalMessage = "You keep repeating lookups whose results you already have. " +
++	"Submit every finding you have not reported yet and call task_done in the same reply."
++
++// repeatGuard recognises lookups that one conversation already made. The code
++// under review does not change during a run, so their answers cannot differ.
++type repeatGuard struct {
++	resultID map[string]string // call signature to the ID of the call that answered it
++}
++
++func newRepeatGuard() *repeatGuard { return &repeatGuard{resultID: map[string]string{}} }
++
++// repeats reports whether call was answered before and messages still hold the
++// answer. Compression may have removed it, and then the call must run again.
++func (g *repeatGuard) repeats(call llm.ToolCall, messages []llm.Message) bool {
++	signature, ok := lookupSignature(call)
++	if !ok {
++		return false
++	}
++	id, ok := g.resultID[signature]
++	if !ok {
++		return false
++	}
++	for _, m := range messages {
++		if m.Role == "tool" && m.ToolCallID == id {
++			return true
++		}
++	}
++	return false
++}
++
++func (g *repeatGuard) remember(call llm.ToolCall, result string) {
++	if signature, ok := lookupSignature(call); ok && result != "" && !strings.HasPrefix(result, "Error") {
++		g.resultID[signature] = call.ID
++	}
++}
++
++// lookupSignature identifies a read-only call by its name and arguments,
++// whatever the order of the arguments.
++func lookupSignature(call llm.ToolCall) (string, bool) {
++	switch call.Function.Name {
++	case tool.CodeSearch.Name(), tool.FileRead.Name(), tool.FileFind.Name(), tool.FileReadDiff.Name():
++	default:
++		return "", false
++	}
++	var args map[string]any
++	if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil {
++		return "", false
++	}
++	canonical, err := json.Marshal(args)
++	if err != nil {
++		return "", false
++	}
++	return fmt.Sprintf("%s %s", call.Function.Name, canonical), true
++}
+diff --git a/internal/llmloop/repeat_test.go b/internal/llmloop/repeat_test.go
+new file mode 100644
+index 00000000..e7e25656
+--- /dev/null
++++ b/internal/llmloop/repeat_test.go
+@@ -0,0 +1,132 @@
++// SPDX-License-Identifier: Apache-2.0
++// Copyright 2026 alibaba/open-code-review Contributors
++
++package llmloop
++
++import (
++	"context"
++	"fmt"
++	"strings"
++	"testing"
++
++	"github.com/alibaba/open-code-review/internal/llm"
++	"github.com/alibaba/open-code-review/internal/session"
++)
++
++func callReply(id, name, args string) *llm.ChatResponse {
++	return &llm.ChatResponse{Choices: []llm.Choice{{
++		Message: llm.ResponseMessage{Role: "assistant", ToolCalls: []llm.ToolCall{{
++			ID: id, Type: "function", Function: llm.FunctionCall{Name: name, Arguments: args},
++		}}},
++		FinishReason: "tool_calls",
++	}}}
++}
++
++func searchRunner(t *testing.T, client llm.LLMClient, searches *int) *Runner {
++	def := func(name string) llm.ToolDef {
++		return llm.ToolDef{Type: "function", Function: llm.FunctionDef{Name: name}}
++	}
++	return NewRunner(Deps{
++		LLMClient: client,
++		Session:   session.New(t.TempDir(), "main", "fake", session.SessionOptions{}),
++	}, Task{
++		ToolDefs:            []llm.ToolDef{def("code_search"), def("code_comment"), def("task_done")},
++		MaxRounds:           30,
++		MaxContextTokens:    100_000,
++		MaxCompletionTokens: 1000,
++		Grace:               GracePolicy{Tools: []llm.ToolDef{def("code_comment"), def("task_done")}},
++		ExecuteTool: func(_ context.Context, _ string, call llm.ToolCall, _ *session.TaskRecord, _ string) ToolOutcome {
++			switch call.Function.Name {
++			case "task_done":
++				return ToolOutcome{Action: Complete}
++			case "code_search":
++				*searches++
++				return ToolOutcome{Content: fmt.Sprintf("result %d", *searches)}
++			}
++			return ToolOutcome{Content: "ok"}
++		},
++	})
++}
++
++func lastText(req llm.ChatRequest) string { return req.Messages[len(req.Messages)-1].ExtractText() }
++
++func TestRun_RepeatedSearchIsNotRunAgain(t *testing.T) {
++	searches := 0
++	client := &limitClient{replies: []*llm.ChatResponse{
++		callReply("a", "code_search", `{"search_text":"Query","use_perl_regexp":true}`),
++		callReply("b", "code_search", `{"use_perl_regexp": true, "search_text": "Query"}`),
++		callReply("c", "code_search", `{"search_text":"Query"}`),
++		callReply("d", "task_done", `{}`),
++	}}
++	result, err := searchRunner(t, client, &searches).Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
++	if err != nil || !result.Completed {
++		t.Fatalf("result = %+v, err = %v", result, err)
++	}
++	if searches != 2 {
++		t.Errorf("searches run = %d, want 2: the same arguments in another order are a repeat, other arguments are not", searches)
++	}
++	if got := lastText(client.requests[2]); !strings.Contains(got, "already made this exact call") {
++		t.Errorf("answer to the repeat = %q", got)
++	}
++}
++
++func TestRun_SearchRunsAgainOnceItsResultLeftTheConversation(t *testing.T) {
++	guard := newRepeatGuard()
++	call := llm.ToolCall{ID: "a", Function: llm.FunctionCall{Name: "code_search", Arguments: `{"search_text":"Query"}`}}
++	guard.remember(call, "result")
++	if !guard.repeats(call, []llm.Message{llm.NewToolResultMessage("a", "result")}) {
++		t.Error("the result is still in the conversation, so the call is a repeat")
++	}
++	if guard.repeats(call, []llm.Message{llm.NewTextMessage("user", "summary")}) {
++		t.Error("compression removed the result, so the call must run again")
++	}
++}
++
++func TestRepeatGuard_IgnoresFailuresAndFindings(t *testing.T) {
++	guard := newRepeatGuard()
++	history := []llm.Message{llm.NewToolResultMessage("a", "x")}
++	failed := llm.ToolCall{ID: "a", Function: llm.FunctionCall{Name: "file_read", Arguments: `{"file_path":"a.go"}`}}
++	guard.remember(failed, "Error: timed out")
++	if guard.repeats(failed, history) {
++		t.Error("a failed call may be tried again")
++	}
++	finding := llm.ToolCall{ID: "a", Function: llm.FunctionCall{Name: "code_comment", Arguments: `{}`}}
++	guard.remember(finding, "ok")
++	if guard.repeats(finding, history) {
++		t.Error("only lookups are checked")
++	}
++}
++
++func TestRun_OnlyRepeatsEndsWithSubmissionRound(t *testing.T) {
++	searches := 0
++	search := func(id string) *llm.ChatResponse { return callReply(id, "code_search", `{"search_text":"Query"}`) }
++	client := &limitClient{replies: []*llm.ChatResponse{search("a"), search("b"), search("c"), search("d"), callReply("e", "task_done", `{}`)}}
++	result, err := searchRunner(t, client, &searches).Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !result.Completed || result.StopReason != StopRepeating {
++		t.Errorf("result = %+v, want completed in the final round with repeated_calls", result)
++	}
++	if searches != 1 || len(client.requests) != 5 {
++		t.Errorf("searches = %d, requests = %d, want 1 and 5", searches, len(client.requests))
++	}
++	final := client.requests[4]
++	if len(final.Tools) != 2 || !strings.Contains(lastText(final), "task_done") {
++		t.Errorf("final request offers %d tools and says %q", len(final.Tools), lastText(final))
++	}
++}
++
++func TestRun_NewCallResetsTheRepeatCount(t *testing.T) {
++	searches := 0
++	search := func(id, text string) *llm.ChatResponse {
++		return callReply(id, "code_search", `{"search_text":"`+text+`"}`)
++	}
++	client := &limitClient{replies: []*llm.ChatResponse{
++		search("a", "x"), search("b", "x"), search("c", "x"), search("d", "y"), search("e", "x"), search("f", "y"), callReply("g", "task_done", `{}`),
++	}}
++	result, err := searchRunner(t, client, &searches).Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
++	if err != nil || !result.Completed || result.StopReason != StopNone {
++		t.Fatalf("result = %+v, err = %v", result, err)
++	}
++}
 diff --git a/internal/llmloop/stop_test.go b/internal/llmloop/stop_test.go
-index 70aba71f..32c43895 100644
+index 70aba71f..ad65c056 100644
 --- a/internal/llmloop/stop_test.go
 +++ b/internal/llmloop/stop_test.go
-@@ -21,6 +21,7 @@ func TestMainLoopStopStringAndReason(t *testing.T) {
+@@ -21,6 +21,8 @@ func TestMainLoopStopStringAndReason(t *testing.T) {
  		{StopEmptyRounds, "empty_rounds"},
  		{StopCompression, "compression"},
  		{StopTokenBudget, "token_budget"},
 +		{StopOutputLimit, "output_limit"},
++		{StopRepeating, "repeated_calls"},
  	} {
  		t.Run(tc.wantName, func(t *testing.T) {
  			name := tc.stop.String()
-@@ -49,12 +50,12 @@ func TestMainLoopStopStringAndReason(t *testing.T) {
+@@ -49,12 +51,12 @@ func TestMainLoopStopStringAndReason(t *testing.T) {
  // stop its own String() and Reason() case instead of letting it fall through to
  // a message that says nothing.
  func TestMainLoopStopUnknownValue(t *testing.T) {
 -	unknown := StopTokenBudget + 1
-+	unknown := StopOutputLimit + 1
++	unknown := StopRepeating + 1
  
 -	if got, want := unknown.String(), "MainLoopStop(5)"; got != want {
-+	if got, want := unknown.String(), "MainLoopStop(6)"; got != want {
++	if got, want := unknown.String(), "MainLoopStop(7)"; got != want {
  		t.Errorf("String() = %q, want %q; a new constant needs its own case in String() and Reason()", got, want)
  	}
 -	if got, want := unknown.Reason(), "main task stopped for an unrecognized reason (stop=5)"; got != want {
-+	if got, want := unknown.Reason(), "main task stopped for an unrecognized reason (stop=6)"; got != want {
++	if got, want := unknown.Reason(), "main task stopped for an unrecognized reason (stop=7)"; got != want {
  		t.Errorf("Reason() = %q, want %q; a new constant needs its own case in String() and Reason()", got, want)
  	}
  	if unknown.Reason() == StopNone.Reason() {
@@ -1481,10 +1792,10 @@ index 4d66a6f2..a915a712 100644
  		return false
 diff --git a/internal/reviewtask/filter.go b/internal/reviewtask/filter.go
 new file mode 100644
-index 00000000..582dbd3b
+index 00000000..60cd7c1b
 --- /dev/null
 +++ b/internal/reviewtask/filter.go
-@@ -0,0 +1,148 @@
+@@ -0,0 +1,164 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// Copyright 2026 alibaba/open-code-review Contributors
 +
@@ -1493,6 +1804,7 @@ index 00000000..582dbd3b
 +import (
 +	"encoding/json"
 +	"fmt"
++	"regexp"
 +
 +	"github.com/alibaba/open-code-review/internal/llm"
 +	"github.com/alibaba/open-code-review/internal/llmloop"
@@ -1555,6 +1867,21 @@ index 00000000..582dbd3b
 +			},
 +		},
 +	}
++}
++
++// withdrawal matches a sentence in which the model takes its own finding back.
++var withdrawal = regexp.MustCompile(`(?i)\b(this finding does not pass|dropping (it|this finding)\.|(withdrawing|retracting) this finding)`)
++
++// WithdrawnComments returns the indices of comments whose own text says that
++// the finding does not hold.
++func WithdrawnComments(comments []model.LlmComment) map[int]struct{} {
++	withdrawn := map[int]struct{}{}
++	for i, cm := range comments {
++		if withdrawal.MatchString(cm.Content) {
++			withdrawn[i] = struct{}{}
++		}
++	}
++	return withdrawn
 +}
 +
 +// FilterCommentsJSON serializes comments with path info for group-level filtering.
@@ -1633,6 +1960,20 @@ index 00000000..582dbd3b
 +	}
 +	return indices
 +}
+diff --git a/internal/reviewtask/task.go b/internal/reviewtask/task.go
+index d33e8ad2..e535cabf 100644
+--- a/internal/reviewtask/task.go
++++ b/internal/reviewtask/task.go
+@@ -117,7 +117,8 @@ func NewRunner(deps Deps) *Runner {
+ 
+ func (r *Runner) RunMainTask(ctx context.Context, messages []llm.Message, taskKey string) (bool, llmloop.MainLoopStop, error) {
+ 	result, err := r.Run(ctx, messages, taskKey)
+-	if result.StopReason == llmloop.StopMaxRounds || result.StopReason == llmloop.StopTokenBudget {
++	switch result.StopReason {
++	case llmloop.StopMaxRounds, llmloop.StopTokenBudget, llmloop.StopRepeating:
+ 		r.recordGraceRoundLimit(taskKey, result.StopReason, result.Completed)
+ 	}
+ 	return result.Completed, result.StopReason, err
 diff --git a/internal/reviewtask/testdata/equivalence/review_compression.json b/internal/reviewtask/testdata/equivalence/review_compression.json
 index 5d0dc3a0..f121c6fc 100644
 --- a/internal/reviewtask/testdata/equivalence/review_compression.json
@@ -1788,19 +2129,56 @@ index 5bb0fb66..378da121 100644
  		telemetry.PrintToolCallStarted(toolName, nil)
  		telemetry.PrintToolCallError(toolName, fmt.Errorf("%s", errMsg))
  		r.RecordToolFailure(toolCallNumber, toolName, taskKey, errMsg,
+diff --git a/internal/reviewtask/withdrawn_test.go b/internal/reviewtask/withdrawn_test.go
+new file mode 100644
+index 00000000..f0340f6d
+--- /dev/null
++++ b/internal/reviewtask/withdrawn_test.go
+@@ -0,0 +1,29 @@
++// SPDX-License-Identifier: Apache-2.0
++// Copyright 2026 alibaba/open-code-review Contributors
++
++package reviewtask
++
++import (
++	"testing"
++
++	"github.com/alibaba/open-code-review/internal/model"
++)
++
++func TestWithdrawnComments(t *testing.T) {
++	comments := []model.LlmComment{
++		{Content: "The loop never ends.\n\n*Self-check: this finding does not pass check 3 (reachable). Dropping it.*"},
++		{Content: "The retry drops it: the message is lost when the queue is full."},
++		{Content: "Dropping the index makes the query slow."},
++		{Content: "On a closer look the limit is always positive.\n\nWithdrawing this finding."},
++		{Content: "The error is lost. The input does not pass check 3 of the validator, and the caller sees success."},
++	}
++	got := WithdrawnComments(comments)
++	if len(got) != 2 {
++		t.Fatalf("withdrawn = %v, want 0 and 3", got)
++	}
++	for _, i := range []int{0, 3} {
++		if _, ok := got[i]; !ok {
++			t.Errorf("comment %d takes itself back and must be dropped", i)
++		}
++	}
++}
 diff --git a/internal/scan/agent.go b/internal/scan/agent.go
-index 979d3f07..625a255a 100644
+index 979d3f07..5f09e60d 100644
 --- a/internal/scan/agent.go
 +++ b/internal/scan/agent.go
-@@ -9,6 +9,7 @@ import (
+@@ -9,6 +9,9 @@ import (
  	"encoding/json"
  	"errors"
  	"fmt"
++	"maps"
 +	"regexp"
++	"slices"
  	"strings"
  	"sync"
  	"sync/atomic"
-@@ -71,6 +72,12 @@ type Args struct {
+@@ -71,6 +74,12 @@ type Args struct {
  	// SkipDedup disables the per-batch DEDUP_TASK even when the template
  	// defines one. Set via the --no-dedup CLI flag.
  	SkipDedup bool
@@ -1813,7 +2191,7 @@ index 979d3f07..625a255a 100644
  	// SkipSummary disables the post-run PROJECT_SUMMARY_TASK even when the
  	// template defines one. Set via the --no-summary CLI flag.
  	SkipSummary bool
-@@ -112,10 +119,11 @@ type Agent struct {
+@@ -112,12 +121,14 @@ type Agent struct {
  	items            []model.ScanItem
  	currentDate      string
  	session          *session.SessionHistory
@@ -1821,22 +2199,83 @@ index 979d3f07..625a255a 100644
  	runner           *reviewtask.Runner
  	resumeInfo       *session.ResumeInfo
  	scanFingerprints map[string]string
+-	projectSummary   string      // populated post-run by maybeRunProjectSummary
+-	budgetExceeded   atomic.Bool // set when the aggregate token budget stops dispatch or an in-flight task
 +	coverageMu       sync.Mutex
 +	coverage         Coverage
- 	projectSummary   string      // populated post-run by maybeRunProjectSummary
- 	budgetExceeded   atomic.Bool // set when the aggregate token budget stops dispatch or an in-flight task
++	excluded         map[string]int64 // files left out before the scan, by reason
++	projectSummary   string           // populated post-run by maybeRunProjectSummary
++	budgetExceeded   atomic.Bool      // set when the aggregate token budget stops dispatch or an in-flight task
  }
-@@ -491,6 +499,9 @@ func (a *Agent) logSelection(decisions []scanSelection) {
+ 
+ // ProjectSummary returns the markdown project-level summary produced after
+@@ -459,22 +470,28 @@ func selectedScanItems(decisions []scanSelection) []model.ScanItem {
+ }
+ 
+ func (a *Agent) logSelection(decisions []scanSelection) {
++	excluded := map[string]int64{}
+ 	staticSkipped := 0
+ 	for _, decision := range decisions {
+-		if decision.reason == model.ExcludeNone || decision.reason == model.ExcludeTooLarge {
++		if decision.reason == model.ExcludeNone {
+ 			continue
+ 		}
+-		if decision.item.IsBinary {
+-			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — binary file\n", decision.item.Path)
+-		} else if decision.reason == model.ExcludeSecret {
+-			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — matches a built-in secret path\n", decision.item.Path)
+-		} else {
+-			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — filtered by path/extension rules\n", decision.item.Path)
++		excluded[string(decision.reason)]++
++		if decision.reason == model.ExcludeTooLarge {
++			continue
+ 		}
++		fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — %s\n", decision.item.Path, skipReason(decision.reason))
+ 		staticSkipped++
+ 	}
++	a.excluded = excluded
+ 	if staticSkipped > 0 {
+-		fmt.Fprintf(stdout.Writer(), "[ocr] Filtered %d file(s) by include/exclude rules\n", staticSkipped)
++		var counts []string
++		for _, reason := range slices.Sorted(maps.Keys(excluded)) {
++			if reason != string(model.ExcludeTooLarge) {
++				counts = append(counts, fmt.Sprintf("%d %s", excluded[reason], reason))
++			}
++		}
++		fmt.Fprintf(stdout.Writer(), "[ocr] Filtered %d file(s): %s\n", staticSkipped, strings.Join(counts, ", "))
+ 	}
+ 
+ 	largeSkipped := 0
+@@ -491,6 +508,28 @@ func (a *Agent) logSelection(decisions []scanSelection) {
  	}
  }
  
++func skipReason(reason model.ExcludeReason) string {
++	switch reason {
++	case model.ExcludeBinary:
++		return "binary file"
++	case model.ExcludeSecret:
++		return "matches a built-in secret path"
++	case model.ExcludeGenerated:
++		return "marked as generated code"
++	case model.ExcludeUserRule:
++		return "excluded by the rule file"
++	case model.ExcludeDefaultPath:
++		return "built-in path filter"
++	case model.ExcludeExtension:
++		return "unsupported file type"
++	default:
++		return reason.Description()
++	}
++}
++
 +// generatedMarker matches the whole-line comment that Go tooling defines.
 +var generatedMarker = regexp.MustCompile(`(?m)^(//|#|--|/\*) ?Code generated .* DO NOT EDIT\.`)
 +
  // whyExcluded mirrors agent.whyExcluded but for ScanItem inputs.
  func (a *Agent) whyExcluded(it model.ScanItem) model.ExcludeReason {
  	if it.IsBinary {
-@@ -504,6 +515,9 @@ func (a *Agent) whyExcluded(it model.ScanItem) model.ExcludeReason {
+@@ -504,6 +543,9 @@ func (a *Agent) whyExcluded(it model.ScanItem) model.ExcludeReason {
  	if a.args.FileFilter != nil && a.args.FileFilter.IsUserExcluded(path) {
  		return model.ExcludeUserRule
  	}
@@ -1846,7 +2285,7 @@ index 979d3f07..625a255a 100644
  	// As in review, an explicit include can admit unsupported extensions.
  	if a.args.FileFilter != nil && a.args.FileFilter.HasInclude() && a.args.FileFilter.IsUserIncluded(path) {
  		return model.ExcludeNone
-@@ -530,8 +544,10 @@ func extFromPath(path string) string {
+@@ -530,8 +572,10 @@ func extFromPath(path string) string {
  	return strings.ToLower(basename[dot:])
  }
  
@@ -1859,7 +2298,7 @@ index 979d3f07..625a255a 100644
  func (a *Agent) dispatchSubtasks(ctx context.Context) ([]model.LlmComment, error) {
  	startTime := time.Now()
  	defer func() {
-@@ -542,60 +558,46 @@ func (a *Agent) dispatchSubtasks(ctx context.Context) ([]model.LlmComment, error
+@@ -542,60 +586,46 @@ func (a *Agent) dispatchSubtasks(ctx context.Context) ([]model.LlmComment, error
  		return []model.LlmComment{}, nil
  	}
  
@@ -1949,7 +2388,7 @@ index 979d3f07..625a255a 100644
  	}
  	return a.args.CommentCollector.Comments(), nil
  }
-@@ -606,27 +608,18 @@ type batchCheckpoint struct {
+@@ -606,27 +636,18 @@ type batchCheckpoint struct {
  	originalComments []model.LlmComment
  }
  
@@ -1979,7 +2418,7 @@ index 979d3f07..625a255a 100644
  			sourceSessionID := ""
  			if a.args.Resume != nil {
  				sourceSessionID = a.args.Resume.SessionID
-@@ -636,140 +629,18 @@ func (a *Agent) recordBatchCheckpoints(
+@@ -636,140 +657,18 @@ func (a *Agent) recordBatchCheckpoints(
  			continue
  		}
  		if dedupCheckpoints != nil {
@@ -2122,7 +2561,7 @@ index 979d3f07..625a255a 100644
  // executeSubtask runs the scan pipeline for one file:
  //  1. Optional PLAN_TASK: produce a JSON checklist of focus areas.
  //  2. MAIN_TASK: review the file with the plan's checkpoints embedded as
-@@ -780,13 +651,13 @@ func (a *Agent) dispatchBatch(ctx context.Context, batchIdx int, batch []model.S
+@@ -780,13 +679,13 @@ func (a *Agent) dispatchBatch(ctx context.Context, batchIdx int, batch []model.S
  // or empty, the file is below PLAN_MODE_LINE_THRESHOLD, or the plan call
  // fails. Plan failure never blocks the main review — it falls back to
  // plan-less behavior.
@@ -2138,7 +2577,7 @@ index 979d3f07..625a255a 100644
  	}
  
  	rule := ""
-@@ -809,13 +680,17 @@ func (a *Agent) executeSubtask(ctx context.Context, it model.ScanItem) (bool, st
+@@ -809,13 +708,17 @@ func (a *Agent) executeSubtask(ctx context.Context, it model.ScanItem) (bool, st
  			telemetry.AnyToAttr("file.path", it.Path),
  			telemetry.AnyToAttr("tokens", tokenCount),
  			telemetry.AnyToAttr("max_tokens", maxAllowed))
@@ -2158,7 +2597,7 @@ index 979d3f07..625a255a 100644
  	if !completed {
  		// Mirror the review path: an in-flight token-budget stop must surface
  		// on the run-level BudgetExceeded() / token_budget_reached warning,
-@@ -833,9 +708,15 @@ func (a *Agent) executeSubtask(ctx context.Context, it model.ScanItem) (bool, st
+@@ -833,9 +736,15 @@ func (a *Agent) executeSubtask(ctx context.Context, it model.ScanItem) (bool, st
  		// via the shared Reason() instead of a second hardcoded sentence, so
  		// scan and review never describe the same stop differently. The prefix
  		// stays for the resume records and warnings that already match on it.
@@ -2176,7 +2615,7 @@ index 979d3f07..625a255a 100644
  }
  
  // maybeRunPlan invokes PLAN_TASK on the file and returns a human-readable
-@@ -889,6 +770,53 @@ func (a *Agent) maybeRunPlan(ctx context.Context, it model.ScanItem, rule string
+@@ -889,6 +798,61 @@ func (a *Agent) maybeRunPlan(ctx context.Context, it model.ScanItem, rule string
  	return guidance
  }
  
@@ -2184,10 +2623,18 @@ index 979d3f07..625a255a 100644
 +// Any failure keeps every finding.
 +func (a *Agent) maybeRunFilter(ctx context.Context, it model.ScanItem) {
 +	ft := a.args.Template.ReviewFilterTask
-+	if a.args.SkipFilter || ft == nil || len(ft.Messages) == 0 {
++	if a.args.SkipFilter {
 +		return
 +	}
 +	comments := a.args.CommentCollector.CommentsForPath(it.Path)
++	if withdrawn := reviewtask.WithdrawnComments(comments); len(withdrawn) > 0 {
++		a.args.CommentCollector.RemoveByPathAndIndices(it.Path, withdrawn)
++		fmt.Fprintf(stdout.Writer(), "[ocr] scan filter removed %d finding(s) in %s that the model withdrew itself\n", len(withdrawn), it.Path)
++		comments = a.args.CommentCollector.CommentsForPath(it.Path)
++	}
++	if ft == nil || len(ft.Messages) == 0 {
++		return
++	}
 +	if len(comments) == 0 || (a.args.MaxTokensBudget > 0 && a.runner.TotalTokensUsed() > a.args.MaxTokensBudget) {
 +		return
 +	}
@@ -2230,7 +2677,7 @@ index 979d3f07..625a255a 100644
  // maybeRunProjectSummary runs the post-batch PROJECT_SUMMARY_TASK over the
  // union of all collected comments. Best-effort: any error / empty input
  // / no-template silently leaves projectSummary unset.
-@@ -977,7 +905,7 @@ func buildSummaryCommentsList(comments []model.LlmComment) string {
+@@ -977,7 +941,7 @@ func buildSummaryCommentsList(comments []model.LlmComment) string {
  // is a best-effort optimization, never a correctness gate. The returned map
  // contains safe per-file checkpoints: canonical comments for same-file groups
  // and original comments for cross-file groups.
@@ -2239,7 +2686,7 @@ index 979d3f07..625a255a 100644
  	if !a.dedupEnabled() {
  		return nil
  	}
-@@ -987,7 +915,7 @@ func (a *Agent) maybeRunDedup(ctx context.Context, batchIdx, batchStart int) map
+@@ -987,7 +951,7 @@ func (a *Agent) maybeRunDedup(ctx context.Context, batchIdx, batchStart int) map
  		minN = 2
  	}
  
@@ -2248,7 +2695,7 @@ index 979d3f07..625a255a 100644
  	if len(batchComments) < minN {
  		return nil
  	}
-@@ -1030,7 +958,7 @@ func (a *Agent) maybeRunDedup(ctx context.Context, batchIdx, batchStart int) map
+@@ -1030,7 +994,7 @@ func (a *Agent) maybeRunDedup(ctx context.Context, batchIdx, batchStart int) map
  		// No-op result — don't bother rewriting the collector.
  		return nil
  	}
@@ -2285,10 +2732,54 @@ index 96d38738..624ccb23 100644
  			if calls := atomic.LoadInt64(&client.calls); calls != testCase.wantCalls {
  				t.Errorf("LLM calls = %d, want %d", calls, testCase.wantCalls)
 diff --git a/internal/scan/coverage_test.go b/internal/scan/coverage_test.go
-index 90d8ce6e..8d64b865 100644
+index 90d8ce6e..123a64fe 100644
 --- a/internal/scan/coverage_test.go
 +++ b/internal/scan/coverage_test.go
-@@ -486,8 +486,7 @@ func TestMaybeRunDedup_Success(t *testing.T) {
+@@ -177,6 +177,43 @@ func TestLogSelection_SecretPath(t *testing.T) {
+ 	}
+ }
+ 
++func TestLogSelection_NamesTheReason(t *testing.T) {
++	a := NewAgent(Args{
++		Template: makeTemplateWithFullScan(),
++		Session: session.New(t.TempDir(), "main", "test", session.SessionOptions{
++			ReviewMode: session.ReviewModeFullScan,
++		}),
++	})
++	decisions := []scanSelection{
++		{item: model.ScanItem{Path: "gen.go"}, reason: model.ExcludeGenerated},
++		{item: model.ScanItem{Path: "domain.go"}, reason: model.ExcludeUserRule},
++		{item: model.ScanItem{Path: "configs/a.yaml"}, reason: model.ExcludeUserRule},
++		{item: model.ScanItem{Path: "a_test.go"}, reason: model.ExcludeDefaultPath},
++		{item: model.ScanItem{Path: "a.md"}, reason: model.ExcludeExtension},
++	}
++
++	var buf bytes.Buffer
++	restore := stdout.Swap(&buf)
++	a.logSelection(decisions)
++	restore()
++
++	got := buf.String()
++	for _, want := range []string{
++		"Skipping gen.go — marked as generated code",
++		"Skipping domain.go — excluded by the rule file",
++		"Skipping a_test.go — built-in path filter",
++		"Skipping a.md — unsupported file type",
++		"Filtered 5 file(s): 1 default_path, 1 generated, 1 unsupported_ext, 2 user_exclude",
++	} {
++		if !strings.Contains(got, want) {
++			t.Errorf("log lacks %q:\n%s", want, got)
++		}
++	}
++	if excluded := a.Coverage().Excluded; excluded["user_exclude"] != 2 || excluded["generated"] != 1 {
++		t.Errorf("coverage excluded = %v", excluded)
++	}
++}
++
+ func TestWhyExcluded_AllBranches(t *testing.T) {
+ 	tests := []struct {
+ 		name   string
+@@ -486,8 +523,7 @@ func TestMaybeRunDedup_Success(t *testing.T) {
  		}),
  	})
  
@@ -2298,7 +2789,7 @@ index 90d8ce6e..8d64b865 100644
  
  	comments := collector.Comments()
  	if len(comments) != 2 {
-@@ -509,7 +508,7 @@ func TestMaybeRunDedup_SkipWhenDisabled(t *testing.T) {
+@@ -509,7 +545,7 @@ func TestMaybeRunDedup_SkipWhenDisabled(t *testing.T) {
  
  	a := newAgentForTest(t, makeTemplateWithFullScan())
  	a.args.CommentCollector = collector
@@ -2307,7 +2798,7 @@ index 90d8ce6e..8d64b865 100644
  
  	if len(collector.Comments()) != 3 {
  		t.Errorf("comments should be unchanged when dedup is disabled")
-@@ -537,7 +536,7 @@ func TestMaybeRunDedup_SkipWhenTooFewComments(t *testing.T) {
+@@ -537,7 +573,7 @@ func TestMaybeRunDedup_SkipWhenTooFewComments(t *testing.T) {
  		}),
  	})
  
@@ -2318,10 +2809,10 @@ index 90d8ce6e..8d64b865 100644
  	}
 diff --git a/internal/scan/dispatch.go b/internal/scan/dispatch.go
 new file mode 100644
-index 00000000..5f839389
+index 00000000..baf4da94
 --- /dev/null
 +++ b/internal/scan/dispatch.go
-@@ -0,0 +1,281 @@
+@@ -0,0 +1,285 @@
 +// SPDX-License-Identifier: Apache-2.0
 +// Copyright 2026 alibaba/open-code-review Contributors
 +
@@ -2330,6 +2821,7 @@ index 00000000..5f839389
 +import (
 +	"context"
 +	"fmt"
++	"maps"
 +	"runtime/debug"
 +	"sync"
 +	"time"
@@ -2354,6 +2846,8 @@ index 00000000..5f839389
 +	// already part of Completed.
 +	Recovered   int64        `json:"recovered,omitempty"`
 +	FailedFiles []FailedFile `json:"failed_files,omitempty"`
++	// Excluded counts the files left out before the scan, by reason.
++	Excluded map[string]int64 `json:"excluded,omitempty"`
 +}
 +
 +// FailedFile names a selected file that has no complete review, and why.
@@ -2372,6 +2866,7 @@ index 00000000..5f839389
 +	c := a.coverage
 +	c.Selected = int64(len(a.items))
 +	c.NotRun = c.Selected - c.Completed - c.Reused - c.Failed
++	c.Excluded = maps.Clone(a.excluded)
 +	c.FailedFiles = append([]FailedFile(nil), c.FailedFiles...)
 +	return c
 +}
@@ -2968,6 +3463,122 @@ index 6d4aeec1..ce654306 100644
  		client.assertClean(t, 1)
  	})
  
+diff --git a/internal/tool/code_search.go b/internal/tool/code_search.go
+index 73ff9ee4..2c29d21b 100644
+--- a/internal/tool/code_search.go
++++ b/internal/tool/code_search.go
+@@ -9,6 +9,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"os/exec"
++	"regexp"
+ 	"slices"
+ 	"strconv"
+ 	"strings"
+@@ -35,12 +36,16 @@ func NewCodeSearch(fr *FileReader) *CodeSearchProvider { return &CodeSearchProvi
+ func (p *CodeSearchProvider) Tool() Tool { return CodeSearch }
+ 
+ func CodeSearchNoMatches(usePerlRegexp bool) string {
++	mode := "literal. If you intended a regex search, set use_perl_regexp: true."
+ 	if usePerlRegexp {
+-		return "No matches found\nSearch mode: regex (use_perl_regexp: true)."
++		mode = "regex (use_perl_regexp: true)."
+ 	}
+-	return "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
++	return "No matches found\nSearch mode: " + mode +
++		"\nThe source of an external module is not in this repository, so searching again for its code will not find it."
+ }
+ 
++var regexEscape = regexp.MustCompile(`\\([^\w\s])`)
++
+ func (p *CodeSearchProvider) Execute(ctx context.Context, args map[string]any) (string, error) {
+ 	return p.Access.execute(ctx, args, p.FileReader, func(reader *FileReader) (string, error) {
+ 		selected := *p
+@@ -75,10 +80,22 @@ func (p *CodeSearchProvider) execute(ctx context.Context, args map[string]any) (
+ 	}
+ 
+ 	result, err := p.gitGrep(ctx, searchText, caseSensitive, usePerlRegexp, pathspec)
+-	if err != nil {
+-		return "", err
++	if err != nil || !usePerlRegexp || result != CodeSearchNoMatches(true) {
++		return result, err
++	}
++
++	// A model often escapes only part of a Go signature, as in
++	// `func (h \*Handler) Pay`. That is a valid regex which matches nothing,
++	// because the bare parentheses form a group.
++	literal := regexEscape.ReplaceAllString(searchText, "$1")
++	if ValidateSearchText(literal, false) != "" {
++		return result, nil
++	}
++	found, err := p.gitGrep(ctx, literal, caseSensitive, false, pathspec)
++	if err != nil || strings.HasPrefix(found, "No matches found") {
++		return result, nil
+ 	}
+-	return result, nil
++	return fmt.Sprintf("Note: The regex matched nothing. These lines contain the literal text %q.\n%s", literal, found), nil
+ }
+ 
+ func ValidateSearchText(query string, usePerlRegexp bool) string {
+diff --git a/internal/tool/code_search_fallback_test.go b/internal/tool/code_search_fallback_test.go
+new file mode 100644
+index 00000000..6485a40f
+--- /dev/null
++++ b/internal/tool/code_search_fallback_test.go
+@@ -0,0 +1,31 @@
++// SPDX-License-Identifier: Apache-2.0
++// Copyright 2026 alibaba/open-code-review Contributors
++
++package tool
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestCodeSearch_RegexMissFallsBackToLiteralText(t *testing.T) {
++	dir := setupTestRepo(t)
++	writeTestFile(t, dir, "h.go", "package h\n\nfunc (h *Handler) Pay(ctx context.Context) error { return nil }\n")
++	provider := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
++	for _, query := range []string{`func (h \*Handler) Pay`, `func (h \*Handler) Pay\(ctx`} {
++		got, err := provider.Execute(t.Context(), map[string]any{"search_text": query, "use_perl_regexp": true})
++		if err != nil || !strings.Contains(got, "File: h.go") || !strings.Contains(got, "literal text") {
++			t.Errorf("%s: got %q, %v; want the literal match and a note", query, got, err)
++		}
++	}
++}
++
++func TestCodeSearch_MissSaysExternalCodeIsNotHere(t *testing.T) {
++	provider := NewCodeSearch(&FileReader{RepoDir: setupTestRepo(t), Mode: ModeWorkspace})
++	for _, regex := range []bool{true, false} {
++		got, err := provider.Execute(t.Context(), map[string]any{"search_text": "func InsertReturning", "use_perl_regexp": regex})
++		if err != nil || !strings.HasPrefix(got, "No matches found\n") || !strings.Contains(got, "external module") {
++			t.Errorf("regex=%v: got %q, %v", regex, got, err)
++		}
++	}
++}
+diff --git a/internal/tool/code_search_test.go b/internal/tool/code_search_test.go
+index 022d51ee..c1ddb24d 100644
+--- a/internal/tool/code_search_test.go
++++ b/internal/tool/code_search_test.go
+@@ -18,7 +18,7 @@ import (
+ 	"github.com/alibaba/open-code-review/internal/gitcmd"
+ )
+ 
+-const wantLiteralSearchMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
++const wantLiteralSearchMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true.\nThe source of an external module is not in this repository, so searching again for its code will not find it."
+ 
+ func TestBuildGrepArgs_WorkspaceMode(t *testing.T) {
+ 	p := NewCodeSearch(&FileReader{RepoDir: "/tmp", Ref: ""})
+@@ -181,7 +181,7 @@ func TestCodeSearchProvider_SearchModeFeedback(t *testing.T) {
+ 		t.Fatalf("explicit regex retry: got %q, %v", got, err)
+ 	}
+ 	args["search_text"] = "missing|absent"
+-	if got, err := provider.Execute(t.Context(), args); err != nil || got != "No matches found\nSearch mode: regex (use_perl_regexp: true)." {
++	if got, err := provider.Execute(t.Context(), args); err != nil || got != "No matches found\nSearch mode: regex (use_perl_regexp: true).\nThe source of an external module is not in this repository, so searching again for its code will not find it." {
+ 		t.Errorf("regex miss: got %q, %v", got, err)
+ 	}
+ 	empty := NewCodeSearch(&FileReader{Mode: ModeEmpty})
 diff --git a/internal/tool/comment_collector.go b/internal/tool/comment_collector.go
 index 51622cad..f2f28147 100644
 --- a/internal/tool/comment_collector.go

@@ -19,6 +19,13 @@ at commit `f1cdcb96`. Build it with `sh tools/ocr/build.sh`.
 | 10 | Each batch waited for its slowest file | One queue; finished files are saved at once for `--resume` |
 | 11 | The line finder got an empty diff in a scan | It gets the file |
 | 12 | A review that stopped early counted as done on resume | It is reviewed again, with a `partial_review` warning |
+| 13 | A lookup that the model repeated was run and paid for each time, up to 60 rounds | The model is told that it has the answer; after three such rounds it submits its findings and finishes |
+| 14 | A regex such as `func (h \*Handler) Pay` matched nothing | The same text is then searched literally |
+| 15 | "No matches" did not say why | It says that code of external modules is not in the repository |
+| 16 | Every skipped file was logged as "filtered by path/extension rules" | The log and `coverage.excluded` give the real reason |
+| 17 | A finding whose own text takes it back was reported | It is removed (scan) |
+
+Changes 13 to 17 come from the first scan with Qwen.
 
 Also new: `--rules-only` (scan and review) reports only what breaks your own rules, `--skip-generated` (scan) leaves out
 generated files, and long messages are counted in tokens once instead of every round.
