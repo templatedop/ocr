@@ -1,0 +1,181 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 alibaba/open-code-review Contributors
+
+import React, { useMemo, useEffect, useRef } from 'react';
+import { Marked, Renderer } from 'marked';
+import DOMPurify from 'dompurify';
+import { useTranslation } from '../i18n';
+import { useCopyToast } from '../hooks/useCopyToast';
+import CopyToast from './CopyToast';
+import copyIcon from '../assets/icons/icon-copy.svg';
+import { extractHeadingInfo, generateHeadingId, parseExplicitHeadingId } from '../utils/headingId';
+
+type Mermaid = typeof import('mermaid')['default'];
+
+let mermaidPromise: Promise<Mermaid> | null = null;
+
+function loadMermaid(): Promise<Mermaid> {
+  if (!mermaidPromise) {
+    mermaidPromise = import('mermaid')
+      .then(({ default: mermaid }) => {
+        mermaid.initialize({
+          startOnLoad: false,
+          // Direct SVG insertion below relies on Mermaid's strict sanitization.
+          securityLevel: 'strict',
+          theme: 'dark',
+          themeVariables: {
+            primaryColor: '#1a1a2e',
+            primaryTextColor: 'rgba(255,255,255,0.85)',
+            primaryBorderColor: 'rgba(255,255,255,0.2)',
+            lineColor: 'rgba(255,255,255,0.4)',
+            secondaryColor: '#16213e',
+            tertiaryColor: '#0f3460',
+            background: '#000000',
+            mainBkg: 'rgba(255,255,255,0.04)',
+            nodeBorder: 'rgba(255,255,255,0.16)',
+            clusterBkg: 'rgba(255,255,255,0.02)',
+            titleColor: '#FFFFFF',
+            edgeLabelBackground: '#000000',
+          },
+          flowchart: {
+            htmlLabels: true,
+            curve: 'basis',
+          },
+        });
+        return mermaid;
+      })
+      .catch((error) => {
+        // Allow a later navigation to retry after a transient chunk-load failure.
+        mermaidPromise = null;
+        throw error;
+      });
+  }
+  return mermaidPromise;
+}
+
+interface MarkdownRendererProps {
+  content: string;
+}
+
+const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const { toast, handleCopy } = useCopyToast();
+  const copyLabel = t('common.copy');
+
+  const html = useMemo(() => {
+    // Custom renderer to generate heading IDs matching the TOC extraction logic
+    const renderer = new Renderer();
+    const headingIds = extractHeadingInfo(content).map(({ id }) => id);
+    let headingIndex = 0;
+    renderer.image = function ({ href, title, text }: { href: string; title?: string | null; text: string }) {
+      const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+      return `<img src="${escapeAttr(href)}" alt="${escapeAttr(text)}"${titleAttr} />`;
+    };
+    renderer.heading = function ({ text, depth }: { text: string; depth: number }) {
+      const { text: headingText, id: explicitId } = parseExplicitHeadingId(text);
+      const id = headingIds[headingIndex++] ?? (explicitId ?? generateHeadingId(headingText));
+      // Escape id attribute value to prevent XSS
+      const safeId = id.replace(/"/g, '&quot;');
+      return `<h${depth} id="${safeId}">${headingText}</h${depth}>\n`;
+    };
+    // Strip trailing newlines from code blocks to avoid empty line at bottom
+    renderer.code = function ({ text, lang, escaped }: { text: string; lang?: string; escaped?: boolean }) {
+      const trimmed = text.replace(/^\n+|\n+$/g, '');
+      const content = escaped ? trimmed : trimmed.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const langClass = lang ? ` class="language-${lang}"` : '';
+      return `<pre><code${langClass}>${content}</code></pre>\n`;
+    };
+    const instance = new Marked({ gfm: true, breaks: false, renderer });
+    return DOMPurify.sanitize(instance.parse(content) as string);
+  }, [content]);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const preBlocks = containerRef.current.querySelectorAll('pre');
+    preBlocks.forEach((pre) => {
+      const codeEl = pre.querySelector('code');
+      if (!codeEl || codeEl.classList.contains('language-mermaid')) return;
+      const existing = pre.querySelector('.code-copy-btn');
+      if (existing) {
+        existing.setAttribute('aria-label', copyLabel);
+        return;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', copyLabel);
+      btn.className = 'code-copy-btn';
+      btn.innerHTML = `<img src="${copyIcon}" alt="" style="width:16px;height:16px;" />`;
+      btn.addEventListener('click', () => {
+        const text = codeEl.textContent || '';
+        handleCopy(text);
+      });
+      pre.appendChild(btn);
+    });
+  }, [html, copyLabel, handleCopy]);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+    let cancelled = false;
+    const mermaidBlocks = containerRef.current.querySelectorAll('code.language-mermaid');
+    if (mermaidBlocks.length === 0) return;
+
+    const renderMermaidBlocks = async () => {
+      try {
+        const mermaid = await loadMermaid();
+        if (cancelled) return;
+
+        for (const block of Array.from(mermaidBlocks)) {
+          const pre = block.parentElement;
+          if (!pre) continue;
+          const code = block.textContent || '';
+          try {
+            const id = `mermaid-diagram-${crypto.randomUUID()}`;
+            const { svg } = await mermaid.render(id, code);
+            if (cancelled) return;
+            // A second DOMPurify pass would break SVG namespaces, styles and labels.
+            const wrapper = document.createElement('div');
+            wrapper.className = 'mermaid-rendered';
+            // codeql[js/xss-through-dom] -- svg is derived from user-controlled mermaid code, but mermaid
+            // renders it with securityLevel:'strict' (see loadMermaid), which sanitizes the output via
+            // DOMPurify (scripts/handlers stripped). The trust boundary relies on that setting staying 'strict'.
+            wrapper.innerHTML = svg;
+            pre.replaceWith(wrapper);
+          } catch (e) {
+            if (cancelled) return;
+            // If rendering fails, show the code block normally
+            (block as HTMLElement).style.display = 'block';
+            console.warn('[Mermaid] render failed:', e);
+          }
+        }
+      } catch (e) {
+        if (cancelled) return;
+        for (const block of Array.from(mermaidBlocks)) {
+          (block as HTMLElement).style.display = 'block';
+        }
+        console.warn('[Mermaid] failed to load:', e);
+      }
+    };
+
+    void renderMermaidBlocks();
+
+    return () => { cancelled = true; };
+  }, [html]);
+
+  return (
+    <>
+      <div
+        ref={containerRef}
+        className="docs-markdown"
+        dangerouslySetInnerHTML={{ __html: html }}
+        style={{ width: '100%' }}
+      />
+      <CopyToast toast={toast} />
+    </>
+  );
+};
+
+export default MarkdownRenderer;
