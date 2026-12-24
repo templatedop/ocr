@@ -2,6 +2,6 @@ Facts about this code base. Do not report anything that contradicts them.
 - The packages dblib (DB, SelectOne, SelectRows, InsertReturning, Update, QueueReturn, Psql), n-api-server and other it-2.0-common libraries live in another repository. Their source is not here. Do not search for it.
 - PostgreSQL GREATEST and LEAST ignore NULL arguments. They return NULL only when every argument is NULL.
 - Temporal: WorkflowIDReusePolicy defaults to AllowDuplicate. ExecuteWorkflow on an ID that is still running returns the existing run, unless WorkflowExecutionErrorWhenAlreadyStarted is set.
-- Temporal: an activity with MaximumAttempts 1 is never retried, also not after a worker crash. For an activity that moves money this is deliberate.
+- Temporal: an activity with MaximumAttempts 1 is never retried, also not after a worker crash.
 - If the code or its comment says that a write outside the transaction is intended, it is not a finding.
 - Report only what is wrong today, not what could go wrong if someone changes the code later.
