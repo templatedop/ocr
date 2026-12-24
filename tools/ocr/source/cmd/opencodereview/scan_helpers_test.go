@@ -44,7 +44,7 @@ func TestRunScanPreview(t *testing.T) {
 		t.Fatalf("LoadScanDefault: %v", err)
 	}
 	silenceStdout(t, func() {
-		if err := runScanPreview(cc, scanTpl, nil, "text", os.Stdout); err != nil {
+		if err := runScanPreview(cc, scanTpl, nil, false, "text", os.Stdout); err != nil {
 			t.Fatalf("runScanPreview error: %v", err)
 		}
 	})
@@ -63,7 +63,7 @@ func TestRunScanPreviewJSONFormat(t *testing.T) {
 	}
 
 	out := captureStdout(t, func() {
-		if err := runScanPreview(cc, scanTpl, nil, "json", os.Stdout); err != nil {
+		if err := runScanPreview(cc, scanTpl, nil, false, "json", os.Stdout); err != nil {
 			t.Errorf("runScanPreview error: %v", err)
 		}
 	})
@@ -144,7 +144,7 @@ func TestRunScanPreviewCreatesNoSession(t *testing.T) {
 		t.Fatalf("LoadScanDefault: %v", err)
 	}
 	silenceStdout(t, func() {
-		if err := runScanPreview(cc, scanTpl, nil, "text", os.Stdout); err != nil {
+		if err := runScanPreview(cc, scanTpl, nil, false, "text", os.Stdout); err != nil {
 			t.Fatalf("runScanPreview error: %v", err)
 		}
 	})

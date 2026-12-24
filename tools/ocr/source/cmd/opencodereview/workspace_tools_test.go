@@ -756,7 +756,7 @@ func TestWorkspaceToolsReachModelAndManifest(test *testing.T) {
 			if !strings.Contains(seen["new-read"], "Value = 3") {
 				test.Errorf("new tool read staged content: %q", seen["new-read"])
 			}
-			const wantLiteralMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
+			const wantLiteralMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true.\nThe source of an external module is not in this repository, so searching again for its code will not find it."
 			if got := seen["literal-miss"]; got != wantLiteralMiss {
 				test.Errorf("literal search miss sent to model: got %q, want %q", got, wantLiteralMiss)
 			}

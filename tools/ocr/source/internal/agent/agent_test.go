@@ -153,7 +153,7 @@ func TestBuildGroupFilterCommentsJSON(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := buildGroupFilterCommentsJSON(tt.comments)
+			got := reviewtask.FilterCommentsJSON(tt.comments)
 
 			var items []struct {
 				ID           string `json:"id"`
@@ -240,7 +240,7 @@ func TestParseFilterResponse(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := parseFilterResponse(tt.raw, tt.total)
+			got := reviewtask.ParseFilterResponse(tt.raw, tt.total)
 			if tt.wantSet == nil {
 				if got != nil {
 					t.Errorf("expected nil, got %v", got)
@@ -330,7 +330,7 @@ func TestParseFilterToolCalls(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := parseFilterToolCalls(tt.calls, tt.total)
+			got := reviewtask.ParseFilterToolCalls(tt.calls, tt.total)
 			if tt.wantSet == nil {
 				if got != nil {
 					t.Errorf("expected nil, got %v", got)

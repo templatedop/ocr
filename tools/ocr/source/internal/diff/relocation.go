@@ -30,8 +30,13 @@ func BuildReLocationMessages(cm *model.LlmComment, d *model.Diff, task *template
 		return nil
 	}
 
+	source := d.Diff
+	if source == "" {
+		// A full-file scan has no diff; the snippet must come from the file.
+		source = d.NewFileContent
+	}
 	replacer := strings.NewReplacer(
-		"{diff}", d.Diff,
+		"{diff}", source,
 		"{existing_code}", cm.ExistingCode,
 		"{suggestion_content}", cm.Content,
 	)

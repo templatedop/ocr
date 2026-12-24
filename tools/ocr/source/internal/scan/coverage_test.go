@@ -177,6 +177,43 @@ func TestLogSelection_SecretPath(t *testing.T) {
 	}
 }
 
+func TestLogSelection_NamesTheReason(t *testing.T) {
+	a := NewAgent(Args{
+		Template: makeTemplateWithFullScan(),
+		Session: session.New(t.TempDir(), "main", "test", session.SessionOptions{
+			ReviewMode: session.ReviewModeFullScan,
+		}),
+	})
+	decisions := []scanSelection{
+		{item: model.ScanItem{Path: "gen.go"}, reason: model.ExcludeGenerated},
+		{item: model.ScanItem{Path: "domain.go"}, reason: model.ExcludeUserRule},
+		{item: model.ScanItem{Path: "configs/a.yaml"}, reason: model.ExcludeUserRule},
+		{item: model.ScanItem{Path: "a_test.go"}, reason: model.ExcludeDefaultPath},
+		{item: model.ScanItem{Path: "a.md"}, reason: model.ExcludeExtension},
+	}
+
+	var buf bytes.Buffer
+	restore := stdout.Swap(&buf)
+	a.logSelection(decisions)
+	restore()
+
+	got := buf.String()
+	for _, want := range []string{
+		"Skipping gen.go — marked as generated code",
+		"Skipping domain.go — excluded by the rule file",
+		"Skipping a_test.go — built-in path filter",
+		"Skipping a.md — unsupported file type",
+		"Filtered 5 file(s): 1 default_path, 1 generated, 1 unsupported_ext, 2 user_exclude",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("log lacks %q:\n%s", want, got)
+		}
+	}
+	if excluded := a.Coverage().Excluded; excluded["user_exclude"] != 2 || excluded["generated"] != 1 {
+		t.Errorf("coverage excluded = %v", excluded)
+	}
+}
+
 func TestWhyExcluded_AllBranches(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -486,8 +523,7 @@ func TestMaybeRunDedup_Success(t *testing.T) {
 		}),
 	})
 
-	batchStart := 0
-	a.maybeRunDedup(context.Background(), 0, batchStart)
+	a.maybeRunDedup(context.Background(), 0, map[string]bool{"a.go": true, "b.go": true})
 
 	comments := collector.Comments()
 	if len(comments) != 2 {
@@ -509,7 +545,7 @@ func TestMaybeRunDedup_SkipWhenDisabled(t *testing.T) {
 
 	a := newAgentForTest(t, makeTemplateWithFullScan())
 	a.args.CommentCollector = collector
-	a.maybeRunDedup(context.Background(), 0, 0)
+	a.maybeRunDedup(context.Background(), 0, map[string]bool{"a.go": true})
 
 	if len(collector.Comments()) != 3 {
 		t.Errorf("comments should be unchanged when dedup is disabled")
@@ -537,7 +573,7 @@ func TestMaybeRunDedup_SkipWhenTooFewComments(t *testing.T) {
 		}),
 	})
 
-	a.maybeRunDedup(context.Background(), 0, 0)
+	a.maybeRunDedup(context.Background(), 0, map[string]bool{"a.go": true})
 	if len(collector.Comments()) != 1 {
 		t.Error("comments should be unchanged when below min threshold")
 	}

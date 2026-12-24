@@ -117,7 +117,8 @@ func NewRunner(deps Deps) *Runner {
 
 func (r *Runner) RunMainTask(ctx context.Context, messages []llm.Message, taskKey string) (bool, llmloop.MainLoopStop, error) {
 	result, err := r.Run(ctx, messages, taskKey)
-	if result.StopReason == llmloop.StopMaxRounds || result.StopReason == llmloop.StopTokenBudget {
+	switch result.StopReason {
+	case llmloop.StopMaxRounds, llmloop.StopTokenBudget, llmloop.StopRepeating:
 		r.recordGraceRoundLimit(taskKey, result.StopReason, result.Completed)
 	}
 	return result.Completed, result.StopReason, err

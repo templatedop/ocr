@@ -225,6 +225,11 @@ func buildMessageXML(msgs []llm.Message) string {
 		sb.WriteString("    <content>\n")
 		sb.WriteString(fmt.Sprintf("      %s\n", m.ExtractText()))
 		sb.WriteString("    </content>\n")
+		// Without the calls, the summary cannot say which files were read or
+		// which findings were already submitted.
+		for _, call := range m.ToolCalls {
+			fmt.Fprintf(&sb, "    <tool_call name=%q>%s</tool_call>\n", call.Function.Name, call.Function.Arguments)
+		}
 		if m.ReasoningContent != "" {
 			sb.WriteString("    <reasoning>\n")
 			sb.WriteString(fmt.Sprintf("      %s\n", m.ReasoningContent))

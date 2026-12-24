@@ -63,6 +63,10 @@ func (r *Runner) executeToolCall(ctx context.Context, taskKey string, call llm.T
 	args, err := parseToolArgs(call.Function.Arguments)
 	if err != nil {
 		errMsg := fmt.Sprintf("Error parsing tool arguments for %s: %v", toolName, err)
+		if toolName == tool.CodeComment.Name() {
+			// Long batches are what the output token limit cuts off.
+			errMsg += "\nSubmit one finding per call and keep it short."
+		}
 		telemetry.PrintToolCallStarted(toolName, nil)
 		telemetry.PrintToolCallError(toolName, fmt.Errorf("%s", errMsg))
 		r.RecordToolFailure(toolCallNumber, toolName, taskKey, errMsg,

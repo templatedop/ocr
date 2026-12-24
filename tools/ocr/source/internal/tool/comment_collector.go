@@ -114,3 +114,42 @@ func (c *CommentCollector) RemoveByPathAndIndices(path string, indices map[int]s
 	}
 	c.comments = kept
 }
+
+// CommentsForPaths returns a copy of the comments filed on any of paths, in
+// insertion order.
+func (c *CommentCollector) CommentsForPaths(paths map[string]bool) []model.LlmComment {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var out []model.LlmComment
+	for _, cm := range c.comments {
+		if paths[cm.Path] {
+			out = append(out, cm)
+		}
+	}
+	return out
+}
+
+// ReplaceForPaths swaps the first n comments filed on paths for replacements,
+// placed where the first of them stood. n is the length of an earlier
+// CommentsForPaths result, so comments added since then are kept.
+func (c *CommentCollector) ReplaceForPaths(paths map[string]bool, n int, replacements []model.LlmComment) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out := make([]model.LlmComment, 0, len(c.comments)+len(replacements))
+	placed := false
+	for _, cm := range c.comments {
+		if n > 0 && paths[cm.Path] {
+			n--
+			if !placed {
+				out = append(out, replacements...)
+				placed = true
+			}
+			continue
+		}
+		out = append(out, cm)
+	}
+	if !placed {
+		out = append(out, replacements...)
+	}
+	c.comments = out
+}

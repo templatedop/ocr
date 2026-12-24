@@ -34,6 +34,33 @@ type toolFailureKey struct {
 type toolFailureStreakState struct {
 	mu     sync.Mutex
 	counts map[toolFailureKey]int
+	// dropped holds the tasks that gave up on recording a finding.
+	dropped map[string]bool
+}
+
+// DroppedFinding reports whether taskKey gave up on recording a finding.
+func (r *Runner) DroppedFinding(taskKey string) bool {
+	r.toolFailureStreak.mu.Lock()
+	defer r.toolFailureStreak.mu.Unlock()
+	return r.toolFailureStreak.dropped[taskKey]
+}
+
+// ForgetDroppedFinding clears that state, along with the task's failure count,
+// before the task is attempted again.
+func (r *Runner) ForgetDroppedFinding(taskKey string) {
+	r.toolFailureStreak.mu.Lock()
+	defer r.toolFailureStreak.mu.Unlock()
+	delete(r.toolFailureStreak.dropped, taskKey)
+	delete(r.toolFailureStreak.counts, toolFailureKey{taskKey, tool.CodeComment.Name()})
+}
+
+func (r *Runner) markFindingDropped(taskKey string) {
+	r.toolFailureStreak.mu.Lock()
+	defer r.toolFailureStreak.mu.Unlock()
+	if r.toolFailureStreak.dropped == nil {
+		r.toolFailureStreak.dropped = make(map[string]bool)
+	}
+	r.toolFailureStreak.dropped[taskKey] = true
 }
 
 // recordToolFailureStreak increments and returns the consecutive-failure count
@@ -71,7 +98,12 @@ func (r *Runner) resetToolFailureStreak(taskKey, toolName string) {
 // it stops inviting another attempt rather than granting the pair more retry
 // budget than the three already spent.
 func (r *Runner) toolFailureResult(taskKey, toolName, errMsg string) tool.TaskCheckpoint {
-	switch r.recordToolFailureStreak(taskKey, toolName) {
+	streak := r.recordToolFailureStreak(taskKey, toolName)
+	if streak == 3 && toolName == tool.CodeComment.Name() {
+		r.markFindingDropped(taskKey)
+		r.RecordWarning("finding_dropped", taskKey, "code_comment failed three times; a finding was not recorded")
+	}
+	switch streak {
 	case 1:
 		return tool.Of(errMsg)
 	case 2:

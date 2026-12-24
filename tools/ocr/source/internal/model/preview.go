@@ -38,6 +38,8 @@ const (
 	ExcludeBinary       ExcludeReason = "binary"
 	ExcludeTooLarge     ExcludeReason = "too_large"
 	ExcludeSnapshotSize ExcludeReason = "snapshot_size_limit"
+	// ExcludeGenerated is a file marked as generated, when the run skips those.
+	ExcludeGenerated ExcludeReason = "generated"
 )
 
 func (r ExcludeReason) Description() string {
@@ -61,7 +63,7 @@ func (omitted SnapshotOmissions) ReadError(name string) error {
 func (r ExcludeReason) IsExclusion() bool {
 	switch r {
 	case ExcludeUserRule, ExcludeExtension, ExcludeDefaultPath, ExcludeSecret,
-		ExcludeProviderDirectory, ExcludeGitignore, ExcludeDeleted, ExcludeBinary, ExcludeTooLarge, ExcludeSnapshotSize:
+		ExcludeProviderDirectory, ExcludeGitignore, ExcludeDeleted, ExcludeBinary, ExcludeTooLarge, ExcludeSnapshotSize, ExcludeGenerated:
 		return true
 	default:
 		return false

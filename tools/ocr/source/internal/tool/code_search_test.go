@@ -18,7 +18,7 @@ import (
 	"github.com/alibaba/open-code-review/internal/gitcmd"
 )
 
-const wantLiteralSearchMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
+const wantLiteralSearchMiss = "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true.\nThe source of an external module is not in this repository, so searching again for its code will not find it."
 
 func TestBuildGrepArgs_WorkspaceMode(t *testing.T) {
 	p := NewCodeSearch(&FileReader{RepoDir: "/tmp", Ref: ""})
@@ -181,7 +181,7 @@ func TestCodeSearchProvider_SearchModeFeedback(t *testing.T) {
 		t.Fatalf("explicit regex retry: got %q, %v", got, err)
 	}
 	args["search_text"] = "missing|absent"
-	if got, err := provider.Execute(t.Context(), args); err != nil || got != "No matches found\nSearch mode: regex (use_perl_regexp: true)." {
+	if got, err := provider.Execute(t.Context(), args); err != nil || got != "No matches found\nSearch mode: regex (use_perl_regexp: true).\nThe source of an external module is not in this repository, so searching again for its code will not find it." {
 		t.Errorf("regex miss: got %q, %v", got, err)
 	}
 	empty := NewCodeSearch(&FileReader{Mode: ModeEmpty})

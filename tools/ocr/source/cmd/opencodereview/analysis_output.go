@@ -98,7 +98,7 @@ func analysisStopReason(reason string) string {
 	if reason == "" || reason == "none" {
 		return ""
 	}
-	for _, stop := range []llmloop.MainLoopStop{llmloop.StopMaxRounds, llmloop.StopEmptyRounds, llmloop.StopCompression, llmloop.StopTokenBudget} {
+	for _, stop := range []llmloop.MainLoopStop{llmloop.StopMaxRounds, llmloop.StopEmptyRounds, llmloop.StopCompression, llmloop.StopTokenBudget, llmloop.StopOutputLimit, llmloop.StopRepeating} {
 		if reason == stop.String() {
 			return stop.Reason()
 		}

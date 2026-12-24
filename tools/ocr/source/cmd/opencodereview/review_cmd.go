@@ -55,6 +55,7 @@ type reviewOptions struct {
 	effort                  string
 	plan                    bool
 	noFilter                bool
+	rulesOnly               bool
 	preview                 bool
 	analysis                bool
 	analysisMaxTokensBudget int
@@ -210,6 +211,9 @@ func executeReviewContext(ctx context.Context, opts reviewOptions) (retErr error
 		return err
 	}
 	cc.Template.ApplyEffort(effort)
+	if opts.rulesOnly {
+		cc.Template.ApplyRulesOnly()
+	}
 
 	llmIdentity := &jsonLLMIdentity{
 		Provider: rt.Provider,

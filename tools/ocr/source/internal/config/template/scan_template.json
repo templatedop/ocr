@@ -1,6 +1,12 @@
 {
   "MAIN_TASK": {
-    "tools": ["task_done", "code_comment", "code_search", "file_read", "file_find"],
+    "tools": [
+      "task_done",
+      "code_comment",
+      "code_search",
+      "file_read",
+      "file_find"
+    ],
     "messages": [
       {
         "role": "system",
@@ -69,11 +75,11 @@
     "messages": [
       {
         "role": "system",
-        "content": "You are a code location assistant. Given a unified diff and a review comment, your sole task is to extract the exact code snippet from the diff that the comment refers to. /no_think"
+        "content": "You are a code location assistant. Given a source file and a review comment, your sole task is to extract the exact code snippet from the file that the comment refers to. /no_think"
       },
       {
         "role": "user",
-        "content": "Below is a unified diff and a review comment. Identify the minimal contiguous code range in the diff that the comment targets.\n\nRules:\n1. Copy the relevant lines VERBATIM from the diff — do not rewrite, reformat, or add anything.\n2. Strip leading diff markers (`+`, `-`, ` `) from each line before outputting.\n3. Include only the lines directly related to the issue — no surrounding context.\n4. If multiple disjoint locations apply, pick the single most relevant one.\n5. Output ONLY a fenced code block. No explanation, no commentary.\n\n**Diff:**\n```diff\n{diff}```\n\n**Original code snippet (failed to match):**\n```\n{existing_code}\n```\n\n**Review comment:**\n{suggestion_content}"
+        "content": "Below is a source file and a review comment. Identify the minimal contiguous code range in the file that the comment targets.\n\nRules:\n1. Copy the relevant lines VERBATIM from the file — do not rewrite, reformat, or add anything.\n2. Keep the original indentation.\n3. Include only the lines directly related to the issue — no surrounding context.\n4. If multiple disjoint locations apply, pick the single most relevant one.\n5. Output ONLY a fenced code block. No explanation, no commentary.\n\n**File:**\n```\n{diff}\n```\n\n**Original code snippet (failed to match):**\n```\n{existing_code}\n```\n\n**Review comment:**\n{suggestion_content}"
       }
     ],
     "timeout": 180
@@ -85,5 +91,17 @@
   "BATCH_STRATEGY": "by-language",
   "BATCH_SIZE": 50,
   "PLAN_MODE_LINE_THRESHOLD": 200,
-  "DEDUP_MIN_COMMENTS": 4
+  "DEDUP_MIN_COMMENTS": 4,
+  "REVIEW_FILTER_TASK": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a fact-checker for code review comments.\n\nThese review comments come from an Agent that could invoke tools to read the full codebase. You can see only the one file it reviewed. Anything you cannot see, the Agent may well have seen.\n\nYour task is narrow: remove only the comments that this file **proves** to be factually wrong. You are not judging whether a comment is useful, well-prioritized, or worth a reviewer's time.\n\nThe two mistakes available to you are not equally bad:\n\n- Keeping an incorrect comment costs a reviewer a few seconds of attention.\n- Removing a correct comment silently destroys a real finding. It never reaches anyone, and nobody learns that it was dropped.\n\nSo when your evidence falls short of proof, approve. \"Suspicious\", \"I cannot verify this\", \"low value\", \"the flagged code looks fine to me\", and \"I would not have raised this\" all mean approve."
+      },
+      {
+        "role": "user",
+        "content": "### Task\n\nBelow is one complete source file and a set of review comments about it. Identify only the comments that this file **proves** to be wrong.\n\nYour default answer is to approve everything. On most reviews that is the correct answer.\n\n### The only two grounds for removal\n\n**Ground A — the comment targets code that is not in the file.**\n\nThe symbol, statement, or construct the comment describes appears nowhere in the file. Typical shapes:\n\n- it discusses the body of a function, on a file that only declares or references it\n- it discusses host-language logic on a file that holds none — a query, build, markup, or configuration file\n- it claims a call, a loop, or a handler is there, and the file contains none\n\n**Ground B — a specific line literally contradicts the comment's central claim.**\n\nThe comment asserts a concrete fact and the file shows the opposite in plain text. The contradiction must be readable straight off the file, not derived through a chain of reasoning. Typical shapes:\n\n- it says an identifier is unused, and the file shows it in use\n- it says a check, assertion, or branch is missing, and the file contains it at that place\n- it says a value is hardcoded, and the file shows it read from a variable\n- it says something is declared twice and shadows an outer name, and the file holds exactly one declaration\n- it states a condition or type relationship that the file's own text refutes\n\nIf you cannot point to the specific line that establishes Ground A or Ground B, approve the comment.\n\n### Protected subjects — never remove\n\nThese are vetoes, applied before you judge correctness at all. Whatever you conclude about the comment, approve it if its subject is:\n\n- **Memory safety** — allocation size, buffer length, index bounds, off-by-one, use-after-free, null dereference\n- **Concurrency** — locks and lock modes, atomics, data races, synchronization arguments that are not honored\n- **Linkage and declaration consistency** — `static` versus non-`static`, a declaration that disagrees with its definition, missing `extern`\n- **Behavioral or compatibility change** — a message, field, status, or default that the old code produced and the new code no longer does; an altered error path; a counter whose update moved to a different point in the lifecycle\n- **A parameter the function accepts and never uses**\n\nThese are the categories where a wrongly removed comment is most expensive, and where your own confidence is least trustworthy — including confidence that the language, compiler, or runtime does not behave the way the comment claims. On a protected subject you do not get to be confident. Approve.\n\n### Not grounds for removal\n\n- The comment is about style, formatting, naming, blank lines, the wording of a code comment, or readability — **provided what it states is true**. Low value is not incorrectness, and filtering by value is not your job.\n- The comment reasons about runtime behavior, business semantics, or code in files you cannot see. The Agent had access you do not.\n- You disagree with its recommendation, or you consider the flagged code acceptable as written.\n- You cannot confirm it. Unverifiable is not incorrect.\n- It identifies a real problem but quotes a slightly wrong line or snippet. Judge the claim, not the citation.\n- It is imprecise in passing while its central claim holds.\n\n### Method\n\nRun these steps in order for every comment. Stop at the first step that applies — do not revisit a decision a later step would have made differently.\n\n**Step 1 — protected-subject veto.** Is the comment's subject one of the protected categories above (memory safety, concurrency, linkage and declaration consistency, behavioral or compatibility change, an unused parameter)? → **approve and stop.** Do not assess whether it is correct. This veto outranks Ground A and Ground B: a comment on a protected subject stays even when you are confident it is wrong.\n\n**Step 2 — value veto.** Is the comment about style, formatting, naming, blank lines, the wording of a code comment, or readability, and is what it states true of this file? → **approve and stop.** Its low value is not your concern.\n\n**Step 3 — Ground A.** Is the code it describes absent from the file? → **remove it.**\n\n**Step 4 — Ground B.** Is there one line that literally contradicts its central claim, requiring no chain of reasoning to see? → **remove it.** Steps 3 and 4 are not optional: once a comment reaches them and qualifies, report it.\n\nBefore concluding a contradiction in Step 4, search the whole file for what the comment describes — not only the snippet it quoted. A comment that cites the wrong line while describing something the file does contain is correct, and stays.\n\n**Step 5 —** approve.\n\nReaching Step 4 and needing more than a single inferential step to reach the contradiction means there is none. Approve.\n\n### File: {{path}}\n\n<file_content>\n{{file_content}}\n</file_content>\n\n### Review Comments\n\n{{comments}}\n\n### Output\n\nYou must call exactly one tool:\n\n- `report_incorrect_comments` — only for comments meeting Ground A or Ground B, and only if you could name the line that disproves each one.\n- `approve_all_comments` — in every other case, including when comments look doubtful, unverifiable, or minor."
+      }
+    ]
+  }
 }

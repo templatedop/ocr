@@ -20,6 +20,7 @@ import (
 	"github.com/alibaba/open-code-review/internal/llmloop"
 	"github.com/alibaba/open-code-review/internal/model"
 	"github.com/alibaba/open-code-review/internal/reviewtask"
+	"github.com/alibaba/open-code-review/internal/scan"
 	"github.com/alibaba/open-code-review/internal/session"
 	"github.com/alibaba/open-code-review/internal/suggestdiff"
 	"github.com/alibaba/open-code-review/internal/workflow"
@@ -137,6 +138,17 @@ func outputTextWithWarnings(comments []model.LlmComment, warnings []agent.AgentW
 			continue
 		}
 		fmt.Fprintf(os.Stderr, "[ocr] WARNING [%s] %s: %s\n", w.Type, sanitizeTerminal(w.File), sanitizeTerminal(w.Message))
+	}
+}
+
+func outputCoverageText(c *scan.Coverage, out io.Writer) {
+	if c == nil {
+		return
+	}
+	fmt.Fprintf(out, "\nCoverage: %d of %d selected files reviewed, %d failed, %d not started.\n",
+		c.Completed+c.Reused, c.Selected, c.Failed, c.NotRun)
+	for _, f := range c.FailedFiles {
+		fmt.Fprintf(out, "  %s: %s\n", sanitizeTerminal(f.Path), sanitizeTerminal(f.Reason))
 	}
 }
 
@@ -383,6 +395,8 @@ type jsonOutput struct {
 	Resume         *agent.ResumeInfo     `json:"resume,omitempty"`
 	SessionID      string                `json:"session_id,omitempty"`
 	Manifest       *session.RunManifest  `json:"manifest,omitempty"`
+	// Coverage is set for scans, which carry no manifest.
+	Coverage *scan.Coverage `json:"coverage,omitempty"`
 	// Omit the report to keep JSON byte-identical for runs without retries.
 	RetryReport *llm.RetryReport `json:"retry_report,omitempty"`
 }
@@ -406,7 +420,7 @@ func outputJSONWithWarnings(comments []model.LlmComment, warnings []agent.AgentW
 	duration time.Duration, projectSummary string, toolCalls map[string]int64, toolFailures []llmloop.ToolFailureDetail,
 	traceID string, resumeInfo *agent.ResumeInfo, sessionID string,
 	manifest *session.RunManifest, budgetExceeded bool, llmIdentity *jsonLLMIdentity, out io.Writer,
-	retryReport *llm.RetryReport, groups []agent.FileGroupInfo, analysis ...*analysisOutput) error {
+	retryReport *llm.RetryReport, groups []agent.FileGroupInfo, coverage *scan.Coverage, analysis ...*analysisOutput) error {
 	publishedWarnings := warningsForOutput(warnings, manifest)
 	payload := jsonOutput{
 		Status:   "success",
@@ -430,6 +444,7 @@ func outputJSONWithWarnings(comments []model.LlmComment, warnings []agent.AgentW
 		SessionID:      sessionID,
 		Manifest:       manifest,
 		RetryReport:    retryReport,
+		Coverage:       coverage,
 	}
 	payload.ToolCalls = newJSONToolCalls(toolCalls, toolFailures)
 	if manifest != nil {

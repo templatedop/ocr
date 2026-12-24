@@ -28,6 +28,7 @@ import (
 	"github.com/alibaba/open-code-review/internal/llmloop"
 	"github.com/alibaba/open-code-review/internal/model"
 	"github.com/alibaba/open-code-review/internal/pathutil"
+	"github.com/alibaba/open-code-review/internal/scan"
 	"github.com/alibaba/open-code-review/internal/session"
 	"github.com/alibaba/open-code-review/internal/stdout"
 	"github.com/alibaba/open-code-review/internal/telemetry"
@@ -913,6 +914,11 @@ func emitRunResult(
 	traceID := telemetry.TraceIDFromContext(ctx)
 	manifest := ag.RunManifest()
 	analysis := analysisOutputOf(ag)
+	var coverage *scan.Coverage
+	if p, ok := ag.(interface{ Coverage() scan.Coverage }); ok {
+		c := p.Coverage()
+		coverage = &c
+	}
 
 	// JSON and SARIF are machine-readable formats written to stdout; they
 	// share the same suppression of trace summaries and early stdout restore.
@@ -961,9 +967,10 @@ func emitRunResult(
 		return outputJSONWithWarnings(comments, ag.Warnings(), ag.FilesReviewed(),
 			ag.TotalInputTokens(), ag.TotalOutputTokens(), ag.TotalTokensUsed(),
 			ag.TotalCacheReadTokens(), ag.TotalCacheWriteTokens(), duration,
-			ag.ProjectSummary(), ag.ToolCalls(), ag.ToolFailures(), traceID, resumeInfo, ag.SessionID(), manifest, ag.BudgetExceeded(), llmIdentity, out, retryReport, groups, analysis)
+			ag.ProjectSummary(), ag.ToolCalls(), ag.ToolFailures(), traceID, resumeInfo, ag.SessionID(), manifest, ag.BudgetExceeded(), llmIdentity, out, retryReport, groups, coverage, analysis)
 	}
 	outputTextWithWarnings(comments, ag.Warnings(), manifest, out)
+	outputCoverageText(coverage, out)
 	// Between the comments/warnings block and the project summary: the report is
 	// run-level diagnostics about how the comments were obtained, so it reads
 	// after them but must not separate the summary from the end of output.

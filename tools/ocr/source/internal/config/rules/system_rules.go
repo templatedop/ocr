@@ -410,7 +410,9 @@ func loadRuleFile(path string) (*ProjectRule, error) {
 	if err := json.Unmarshal(data, &pr); err != nil {
 		return nil, fmt.Errorf("unmarshal rule file %s: %w", path, err)
 	}
-	resolveRuleEntries(pr.Rules, filepath.Dir(path), "")
+	if err := resolveRuleEntries(pr.Rules, filepath.Dir(path), ""); err != nil {
+		return nil, fmt.Errorf("rule file %s: %w", path, err)
+	}
 	return &pr, nil
 }
 

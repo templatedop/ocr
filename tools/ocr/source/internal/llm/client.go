@@ -12,6 +12,7 @@ package llm
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,6 +31,7 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	openai "github.com/openai/openai-go/v3"
 	openaiopt "github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v3/packages/respjson"
 	"github.com/openai/openai-go/v3/responses"
 	"github.com/openai/openai-go/v3/shared"
 	tiktoken "github.com/pkoukk/tiktoken-go"
@@ -559,7 +561,51 @@ func countTokensWithEncoding(text string, encName string) int {
 	if err != nil {
 		return len([]byte(text)) / 4
 	}
-	return len(tke.Encode(text, nil, nil))
+	if len(text) < minCachedTokenText {
+		return len(tke.Encode(text, nil, nil))
+	}
+	key := tokenCountKey{sha256.Sum256([]byte(text)), encName}
+	if n, ok := tokenCounts.get(key); ok {
+		return n
+	}
+	n := len(tke.Encode(text, nil, nil))
+	tokenCounts.put(key, n)
+	return n
+}
+
+// The review loop counts its whole conversation every round, so the same long
+// messages come back many times. Keys are hashes: the cache holds no text.
+const (
+	minCachedTokenText  = 1024
+	maxCachedTokenCount = 10_000
+)
+
+type tokenCountKey struct {
+	sum      [sha256.Size]byte
+	encoding string
+}
+
+type tokenCountCache struct {
+	mu     sync.Mutex
+	counts map[tokenCountKey]int
+}
+
+var tokenCounts tokenCountCache
+
+func (c *tokenCountCache) get(key tokenCountKey) (int, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n, ok := c.counts[key]
+	return n, ok
+}
+
+func (c *tokenCountCache) put(key tokenCountKey, n int) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.counts == nil || len(c.counts) >= maxCachedTokenCount {
+		c.counts = make(map[tokenCountKey]int)
+	}
+	c.counts[key] = n
 }
 
 func CountTokens(text string) int {
@@ -829,14 +875,9 @@ func (c *OpenAIClient) completionsStreamingInner(ctx context.Context, params ope
 				byTool[clampToZero(toolDelta.Index)] = value
 			}
 
-			extra, ok := choice.Delta.JSON.ExtraFields["reasoning_content"]
-			if !ok {
+			reasoningContent := reasoningText(choice.Delta.JSON.ExtraFields)
+			if reasoningContent == "" {
 				continue
-			}
-
-			var reasoningContent string
-			if err := json.Unmarshal([]byte(extra.Raw()), &reasoningContent); err != nil {
-				reasoningContent = extra.Raw()
 			}
 			builder := reasoningByChoice[choice.Index]
 			if builder == nil {
@@ -1076,6 +1117,18 @@ func normalizeExtraContent(ec json.RawMessage) json.RawMessage {
 	return trimmed
 }
 
+// reasoningText reads the reasoning channel. vLLM renamed reasoning_content to
+// reasoning, so both spellings are live; a non-string value is ignored.
+func reasoningText(fields map[string]respjson.Field) string {
+	for _, name := range []string{"reasoning_content", "reasoning"} {
+		var text string
+		if f, ok := fields[name]; ok && json.Unmarshal([]byte(f.Raw()), &text) == nil && text != "" {
+			return text
+		}
+	}
+	return ""
+}
+
 // mapOpenAIResponse converts the SDK response into ChatResponse.
 func (c *OpenAIClient) mapOpenAIResponse(sdkResp *openai.ChatCompletion) *ChatResponse {
 	rawJSON := sdkResp.RawJSON()
@@ -1113,13 +1166,7 @@ func (c *OpenAIClient) mapOpenAIResponse(sdkResp *openai.ChatCompletion) *ChatRe
 			contentPtr = &content
 		}
 
-		var reasoningContent string
-		// Presence (ok) is the only signal; Valid() is always false for extra fields.
-		if extra, ok := ch.Message.JSON.ExtraFields["reasoning_content"]; ok {
-			if err := json.Unmarshal([]byte(extra.Raw()), &reasoningContent); err != nil {
-				reasoningContent = extra.Raw()
-			}
-		}
+		reasoningContent := reasoningText(ch.Message.JSON.ExtraFields)
 
 		var native NativeTurn
 		if reasoningContent != "" {

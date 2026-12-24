@@ -830,7 +830,11 @@ dispatchLoop:
 						fingerprint := reviewItemFingerprint(a.reviewMode(), d)
 						if comments := a.args.CommentCollector.CommentsForPath(d.NewPath); len(comments) > 0 {
 							a.markCompleted(d)
-							a.session.RecordReviewItemDone(d.NewPath, d.OldPath, d.NewPath, fingerprint, comments)
+							// Not a resume checkpoint: the findings are real, but the
+							// rest of the file was never looked at.
+							a.session.RecordReviewItemFailed(d.NewPath, d.OldPath, d.NewPath, fingerprint, stop.checkpoint)
+							a.recordWarning("partial_review", d.NewPath,
+								fmt.Sprintf("kept %d finding(s), but the review stopped early: %s", len(comments), stop.reason))
 							continue
 						}
 						a.markFailed(d, stop.class, stop.reason)
@@ -1692,59 +1696,7 @@ func (a *Agent) executeGroupSubtask(ctx context.Context, g FileGroup) (bool, *su
 	return completed, nil, nil
 }
 
-// filterTools defines the two mutually exclusive tools for the review filter.
-// The model MUST call exactly one: either report incorrect comments, or approve all.
-var filterTools = []llm.ToolDef{
-	{
-		Type: "function",
-		Function: llm.FunctionDef{
-			Name: "report_incorrect_comments",
-			Description: "Report review comments that this diff proves to be factually wrong: either the code they target is absent from the diff, " +
-				"or one diff line literally contradicts their central claim. For every id listed you must be able to name that line. " +
-				"Do not use this for comments you merely find unconvincing, unverifiable, or low-value, nor for comments about memory safety, " +
-				"concurrency, linkage consistency, unused parameters, or behavioral changes.",
-			// Field order matters and is load-bearing. Go serializes these
-			// properties alphabetically, so "analysis" is emitted before
-			// "comment_ids" and the model reasons before it commits. With the
-			// order reversed it picks ids first and cannot retract them: replaying
-			// recorded sessions showed it writing "this is a protected subject, I
-			// should not remove it" in the later field while the id stayed in the
-			// earlier one. Do not rename these fields into a different relative
-			// order.
-			Parameters: map[string]any{
-				"type": "object",
-				"properties": map[string]any{
-					"analysis": map[string]any{
-						"type": "array",
-						"description": "Work through every candidate comment BEFORE deciding. One entry per candidate: its id, " +
-							"whether its subject hits the protected-subject veto (Step 1) or the value veto (Step 2), " +
-							"the exact diff line that refutes it if any, and your final call. " +
-							"Only ids you conclude here as removable may appear in comment_ids.",
-						"items": map[string]any{"type": "string"},
-					},
-					"comment_ids": map[string]any{
-						"type":        "array",
-						"description": "IDs concluded removable in analysis, e.g. [\"c-0\", \"c-2\"]. Must not be empty.",
-						"items":       map[string]any{"type": "string"},
-					},
-				},
-				"required": []any{"analysis", "comment_ids"},
-			},
-		},
-	},
-	{
-		Type: "function",
-		Function: llm.FunctionDef{
-			Name: "approve_all_comments",
-			Description: "Keep every review comment. Call this whenever no comment clears the removal bar — including when comments look doubtful, " +
-				"cannot be verified from the diff alone, or seem minor. This is the expected outcome for most files.",
-			Parameters: map[string]any{
-				"type":       "object",
-				"properties": map[string]any{},
-			},
-		},
-	},
-}
+var filterTools = reviewtask.FilterTools("diff")
 
 // buildConcatenatedDiffs formats all diffs in the group as per-file XML elements.
 func buildConcatenatedDiffs(diffs []model.Diff) string {
@@ -1983,7 +1935,7 @@ func (a *Agent) executeGroupReviewFilter(ctx context.Context, g FileGroup, from 
 	replacer := strings.NewReplacer(
 		"{{path}}", groupKey,
 		"{{diff}}", buildConcatenatedDiffs(g.Diffs),
-		"{{comments}}", buildGroupFilterCommentsJSON(candidateComments),
+		"{{comments}}", reviewtask.FilterCommentsJSON(candidateComments),
 	)
 	messages := make([]llm.Message, 0, len(ft.Messages))
 	for _, m := range ft.Messages {
@@ -2023,9 +1975,9 @@ func (a *Agent) executeGroupReviewFilter(ctx context.Context, g FileGroup, from 
 	rec.SetResponse(resp, duration)
 	a.runner.RecordUsage(resp.Usage)
 
-	indices := parseFilterToolCalls(resp.ToolCalls(), len(candidates))
+	indices := reviewtask.ParseFilterToolCalls(resp.ToolCalls(), len(candidates))
 	if indices == nil {
-		indices = parseFilterResponse(resp.Content(), len(candidates))
+		indices = reviewtask.ParseFilterResponse(resp.Content(), len(candidates))
 	}
 	telemetry.SetAttr(span, "comments.filtered", len(indices))
 	if len(indices) == 0 {
@@ -2057,83 +2009,6 @@ func (a *Agent) executeGroupReviewFilter(ctx context.Context, g FileGroup, from 
 		attribute.Int("total_comments", len(candidates)),
 		attribute.Int("removed", totalRemoved))
 	fmt.Fprintf(stdout.Writer(), "[ocr] Review filter removed %d comment(s) for group %q\n", totalRemoved, groupKey)
-}
-
-// buildGroupFilterCommentsJSON serializes comments with path info for group-level filtering.
-func buildGroupFilterCommentsJSON(comments []model.LlmComment) string {
-	type filterComment struct {
-		ID           string `json:"id"`
-		Path         string `json:"path"`
-		Content      string `json:"content"`
-		ExistingCode string `json:"existing_code,omitempty"`
-	}
-	items := make([]filterComment, len(comments))
-	for i, cm := range comments {
-		items[i] = filterComment{
-			ID:           fmt.Sprintf("c-%d", i),
-			Path:         cm.Path,
-			Content:      cm.Content,
-			ExistingCode: cm.ExistingCode,
-		}
-	}
-	data, _ := json.Marshal(items)
-	return string(data)
-}
-
-// parseFilterToolCalls extracts comment indices from the filter tool call response.
-// Returns nil if no matching tool call is found, allowing fallback to text-based parsing.
-// Returns an empty map (non-nil) for approve_all_comments or an empty comment_ids list.
-func parseFilterToolCalls(calls []llm.ToolCall, total int) map[int]struct{} {
-	var indices map[int]struct{}
-	for _, call := range calls {
-		switch call.Function.Name {
-		case "approve_all_comments":
-			if indices == nil {
-				indices = make(map[int]struct{})
-			}
-		case "report_incorrect_comments":
-			var args struct {
-				CommentIDs []string `json:"comment_ids"`
-			}
-			if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil {
-				fmt.Fprintf(stdout.Writer(), "[ocr] Review filter: failed to parse tool call arguments: %v\n", err)
-				continue
-			}
-			if indices == nil {
-				indices = make(map[int]struct{})
-			}
-			for _, id := range args.CommentIDs {
-				var idx int
-				if _, err := fmt.Sscanf(id, "c-%d", &idx); err == nil && idx >= 0 && idx < total {
-					indices[idx] = struct{}{}
-				}
-			}
-		}
-	}
-	return indices
-}
-
-// parseFilterResponse extracts comment indices from the LLM filter response.
-// Returns a set of 0-based indices. Invalid IDs or out-of-range indices are ignored.
-func parseFilterResponse(raw string, total int) map[int]struct{} {
-	raw = llmloop.StripMarkdownFences(raw)
-	var ids []string
-	if err := json.Unmarshal([]byte(raw), &ids); err != nil {
-		preview := raw
-		if len(preview) > 200 {
-			preview = preview[:200] + "..."
-		}
-		fmt.Fprintf(stdout.Writer(), "[ocr] Review filter: failed to parse LLM response: %v, raw: %s\n", err, preview)
-		return nil
-	}
-	indices := make(map[int]struct{})
-	for _, id := range ids {
-		var idx int
-		if _, err := fmt.Sscanf(id, "c-%d", &idx); err == nil && idx >= 0 && idx < total {
-			indices[idx] = struct{}{}
-		}
-	}
-	return indices
 }
 
 // logExclusions reports the files the selection dropped: the static gates

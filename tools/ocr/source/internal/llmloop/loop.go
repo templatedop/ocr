@@ -236,6 +236,13 @@ const (
 	// was already exceeded when the next round was about to start. This is a
 	// declared budget limit, like StopMaxRounds.
 	StopTokenBudget
+	// StopOutputLimit — the empty rounds were replies cut off at the output
+	// token limit, so the fix is a larger limit or less thinking, not a retry.
+	StopOutputLimit
+	// StopRepeating — several rounds in a row only repeated lookups whose
+	// results were already in the conversation. The final round follows, as
+	// for StopMaxRounds, and may still complete the task.
+	StopRepeating
 )
 
 // String names the stop for diagnostics — telemetry attributes, log lines and
@@ -253,6 +260,10 @@ func (s MainLoopStop) String() string {
 		return "compression"
 	case StopTokenBudget:
 		return "token_budget"
+	case StopOutputLimit:
+		return "output_limit"
+	case StopRepeating:
+		return "repeated_calls"
 	default:
 		return fmt.Sprintf("MainLoopStop(%d)", int(s))
 	}
@@ -284,11 +295,20 @@ func (s MainLoopStop) Reason() string {
 		return "stopped because context compression exceeded its threshold"
 	case StopTokenBudget:
 		return "reached the aggregate token budget before finishing"
+	case StopOutputLimit:
+		return "replies were cut off at the output token limit before any tool call"
+	case StopRepeating:
+		return "kept repeating lookups it already had the results of"
 	default:
 		return fmt.Sprintf("main task stopped for an unrecognized reason (stop=%d)", int(s))
 	}
 }
 
+const cutOffMessage = "Your last reply was cut off at the output token limit before it called a tool. " +
+	"Think briefly this time. Call one tool now: submit a single finding, or finish the task if there is nothing to report."
+
+// Run drives one tool-use conversation until the task completes or a limit
+// stops it.
 func (r *Runner) Run(ctx context.Context, messages []llm.Message, taskKey string) (RunResult, error) {
 	completed, stop, err := r.runMainTask(ctx, messages, taskKey)
 	return RunResult{Completed: completed, StopReason: stop}, err
@@ -305,6 +325,9 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 	toolReqCount := r.task.MaxRounds
 	const maxConsecutiveEmptyRounds = 3
 	consecutiveEmptyRounds := 0
+	repeats := newRepeatGuard()
+	repeatRounds := 0
+	outputLimit := r.task.MaxCompletionTokens
 	sessionID := uuid.NewString()
 
 	// Async compression is owned by this conversation alone; the deferred
@@ -348,7 +371,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 			Model:     r.deps.Model,
 			Messages:  messages,
 			Tools:     r.task.ToolDefs,
-			MaxTokens: r.task.MaxCompletionTokens,
+			MaxTokens: outputLimit,
 			SessionID: sessionID,
 		}
 		resp, err := r.deps.LLMClient.CompletionsWithCtx(reqCtx, request)
@@ -387,9 +410,13 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 		if len(calls) == 0 {
 			// Text alone makes no progress; otherwise retries can run until the deadline.
 			consecutiveEmptyRounds++
+			cutOff := len(resp.Choices) > 0 && resp.Choices[0].FinishReason == "length"
 			if consecutiveEmptyRounds >= maxConsecutiveEmptyRounds {
 				fmt.Fprintf(stdout.Writer(), "[ocr] Too many empty retries for %s, stopping.\n", taskKey)
 				stop = StopEmptyRounds
+				if cutOff {
+					stop = StopOutputLimit
+				}
 				break
 			}
 			fmt.Fprintf(stdout.Writer(), "[ocr] No tool calls parsed for %s, retrying...\n", taskKey)
@@ -403,7 +430,14 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 				stop = nextStop
 				break
 			}
-			messages = append(messages, llm.NewTextMessage("user", r.task.EmptyResponseMessage))
+			reminder := r.task.EmptyResponseMessage
+			if cutOff {
+				reminder = cutOffMessage
+				if raised := outputLimit * 2; outputLimit == r.task.MaxCompletionTokens && CountMessagesTokens(messages)+raised <= r.task.MaxContextTokens {
+					outputLimit = raised
+				}
+			}
+			messages = append(messages, llm.NewTextMessage("user", reminder))
 			continue
 		}
 
@@ -415,8 +449,16 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 		// without a reasoning channel leave it empty.
 		// Reasoning is turn-level, so all tool calls in this turn share it.
 		thinking := resp.ReasoningContent()
+		repeated := 0
 		for _, call := range calls {
+			if repeats.repeats(call, messages) {
+				repeated++
+				hasValidResult = true
+				results = append(results, ToolCallResult{ToolCallID: call.ID, Name: call.Function.Name, Result: repeatMessage})
+				continue
+			}
 			cp := r.executeTool(ctx, request.Tools, taskKey, call, rec, thinking)
+			repeats.remember(call, cp.Content)
 			if cp.Action == Fail {
 				return false, StopNone, fmt.Errorf("task failed: %s", cp.Content)
 			} else if cp.Action == Complete {
@@ -461,6 +503,15 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 			stop = nextStop
 			break
 		}
+		if repeated == len(calls) {
+			repeatRounds++
+		} else {
+			repeatRounds = 0
+		}
+		if repeatRounds >= maxRepeatRounds {
+			stop = StopRepeating
+			break
+		}
 	}
 
 	// The grace round after a spent budget is the last chance to finish the
@@ -470,6 +521,8 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 	switch stop {
 	case StopCompression:
 		fmt.Fprintf(stdout.Writer(), "[ocr] Context compression exceeded threshold for %s, stopping.\n", taskKey)
+	case StopRepeating:
+		fmt.Fprintf(stdout.Writer(), "[ocr] Repeated the same lookups for %s, asking for the final result.\n", taskKey)
 	case StopMaxRounds:
 		fmt.Fprintf(stdout.Writer(), "[ocr] Max tool requests reached for %s.\n", taskKey)
 	case StopTokenBudget:
@@ -479,7 +532,16 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 			fmt.Fprintf(stdout.Writer(), "[ocr] Token budget exceeded (used %d > budget %d) for %s.\n", r.TotalTokensUsed(), r.deps.MaxTokensBudget, taskKey)
 		}
 	}
-	if stop == StopMaxRounds || stop == StopTokenBudget {
+	if stop == StopOutputLimit {
+		// The model may hold findings it never got to send. Completion is
+		// ignored: no reply reached a tool call, so the review did not finish.
+		_, _, err := r.runGraceRound(ctx, messages, taskKey, sessionID, started, stop)
+		if !r.task.Grace.ReportErrors {
+			err = nil
+		}
+		return false, stop, err
+	}
+	if stop == StopMaxRounds || stop == StopTokenBudget || stop == StopRepeating {
 		completed, finalStop, err := r.runGraceRound(ctx, messages, taskKey, sessionID, started, stop)
 		if !r.task.Grace.ReportErrors {
 			return completed, finalStop, nil
@@ -514,6 +576,9 @@ func (r *Runner) runGraceRound(ctx context.Context, messages []llm.Message, task
 	}
 
 	messages = append(messages, r.task.Grace.Messages...)
+	if stop == StopRepeating {
+		messages = append(messages, llm.NewTextMessage("user", repeatFinalMessage))
+	}
 
 	if ctx.Err() != nil {
 		fmt.Fprintf(stdout.Writer(), "[ocr] Grace round skipped for %s: context cancelled\n", taskKey)

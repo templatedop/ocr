@@ -49,6 +49,10 @@ func addExcludeFlag(cmd *cobra.Command, target *string) {
 	cmd.Flags().StringVar(target, "exclude", "", "comma-separated gitignore-style patterns to exclude; merged with rule.json excludes")
 }
 
+func addRulesOnlyFlag(cmd *cobra.Command, target *bool) {
+	cmd.Flags().BoolVar(target, "rules-only", false, "report only issues that break the matching review rule")
+}
+
 const taskTimeoutHelp = "concurrent task budget in minutes, including LLM requests and retries (0 = unlimited); review multiplies it by the configured effort's review rounds (low/medium/high = 1/2/3), so the default 15 becomes 15/30/45 minutes; independent per-request timeout: OCR_LLM_TIMEOUT or provider timeout_sec in seconds (default 300)"
 
 func addConcurrencyFlags(cmd *cobra.Command, concurrency, timeout, maxTools, maxGitProcs, maxTokens, maxTokensBudget *int) {
@@ -226,6 +230,7 @@ func registerReviewFlags(cmd *cobra.Command, opts *reviewOptions) {
 	cmd.RegisterFlagCompletionFunc("effort", completeEnum(template.EffortNames()...))
 	cmd.Flags().BoolVar(&opts.plan, "plan", false, "allow review planning when needed; OCR may skip it for some groups")
 	cmd.Flags().BoolVar(&opts.noFilter, "no-filter", false, "keep all review comments without LLM post-filtering")
+	addRulesOnlyFlag(cmd, &opts.rulesOnly)
 	cmd.Flags().IntVar(&opts.analysisMaxTokensBudget, "analysis-max-tokens-budget", 0, "cap total input and output tokens for Analysis only (0 = unlimited)")
 	cmd.Flags().BoolVar(&opts.analysis, "analysis", false, "include Behavior, Impact, and maintainer decisions (workspace snapshot, commit, or range; text/json); incomplete Analysis warns without changing the Review exit status")
 	addPreviewFlag(cmd, &opts.preview)
@@ -249,6 +254,10 @@ func registerScanFlags(cmd *cobra.Command, opts *scanOptions) {
 	cmd.Flags().BoolVarP(&opts.preview, "preview", "p", false, "preview which files will be scanned without running the LLM")
 	cmd.Flags().BoolVar(&opts.noPlan, "no-plan", false, "skip the per-file PLAN_TASK pre-pass")
 	cmd.Flags().BoolVar(&opts.noDedup, "no-dedup", false, "skip the per-batch DEDUP_TASK")
+	cmd.Flags().BoolVar(&opts.noFilter, "no-filter", false, "keep findings that the file content disproves (skips the per-file REVIEW_FILTER_TASK)")
+	addRulesOnlyFlag(cmd, &opts.rulesOnly)
+	cmd.Flags().BoolVar(&opts.skipGenerated, "skip-generated", false, "leave out files marked \"Code generated ... DO NOT EDIT.\"")
+	cmd.Flags().BoolVar(&opts.failOnIncomplete, "fail-on-incomplete", false, "exit non-zero when any selected file failed or was not started; results are still written")
 	cmd.Flags().BoolVar(&opts.noSummary, "no-summary", false, "skip the post-run PROJECT_SUMMARY_TASK")
 	cmd.Flags().StringVar(&opts.batch, "batch", "", "override BATCH_STRATEGY: none | by-language | by-directory")
 	addProviderFlag(cmd, &opts.provider)

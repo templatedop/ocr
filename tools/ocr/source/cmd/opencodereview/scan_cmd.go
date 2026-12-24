@@ -41,6 +41,10 @@ type scanOptions struct {
 	noPlan                bool
 	noDedup               bool
 	noSummary             bool
+	noFilter              bool
+	rulesOnly             bool
+	skipGenerated         bool
+	failOnIncomplete      bool
 	batch                 string
 	maxTokens             int
 	maxTokensBudget       int
@@ -160,7 +164,7 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 			return err
 		}
 		scanTpl.MaxTokens = maxTokens
-		return runScanPreview(cc, scanTpl, scanPaths, opts.outputFormat, out)
+		return runScanPreview(cc, scanTpl, scanPaths, opts.skipGenerated, opts.outputFormat, out)
 
 	}
 
@@ -193,6 +197,9 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 	// Apply language to the scan template too (loadLLMRuntime only mutates
 	// the diff-review template it was handed).
 	scanTpl.ApplyLanguage(configuredLanguage(rt.AppCfg))
+	if opts.rulesOnly {
+		scanTpl.ApplyRulesOnly()
+	}
 
 	// Scan mode always reads file contents from the working tree.
 	fileReader := &tool.FileReader{
@@ -224,6 +231,8 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 		SkipPlan:              opts.noPlan,
 		SkipDedup:             opts.noDedup,
 		SkipSummary:           opts.noSummary,
+		SkipFilter:            opts.noFilter,
+		SkipGenerated:         opts.skipGenerated,
 		Resume:                resumeState,
 	})
 
@@ -254,7 +263,19 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 		return fmt.Errorf("scan failed: %w", err)
 	}
 
-	return emitRunResult(ctx, ag, comments, startTime, opts.outputFormat, opts.audience, q, llmIdentity, out, nil)
+	if err := emitRunResult(ctx, ag, comments, startTime, opts.outputFormat, opts.audience, q, llmIdentity, out, nil); err != nil {
+		return err
+	}
+	return incompleteScanError(ag.Coverage(), opts.failOnIncomplete)
+}
+
+// incompleteScanError turns missing coverage into a failure when enabled. The
+// results have already been written by then.
+func incompleteScanError(c scan.Coverage, enabled bool) error {
+	if !enabled || c.Complete() {
+		return nil
+	}
+	return fmt.Errorf("scan incomplete: %d of %d selected files failed, %d not started", c.Failed, c.Selected, c.NotRun)
 }
 
 func loadScanResumeState(repoDir string, opts scanOptions, scanPaths []string) (*session.ResumeState, error) {
@@ -274,13 +295,14 @@ func loadScanResumeState(repoDir string, opts scanOptions, scanPaths []string) (
 	return state, nil
 }
 
-func runScanPreview(cc *commonContext, scanTpl *template.ScanTemplate, scanPaths []string, outputFormat string, out io.Writer) error {
+func runScanPreview(cc *commonContext, scanTpl *template.ScanTemplate, scanPaths []string, skipGenerated bool, outputFormat string, out io.Writer) error {
 	preview, err := scan.Preview(context.Background(), scan.Args{
 		RepoDir:          cc.RepoDir,
 		Paths:            scanPaths,
 		FileFilter:       cc.FileFilter,
 		GitRunner:        cc.GitRunner,
 		MaxFileSizeBytes: scanTpl.MaxFileSizeBytes,
+		SkipGenerated:    skipGenerated,
 		// Template's prompt fields are unused by Preview; pass the same
 		// value so MaxFileSizeBytes is consistent.
 		Template: *scanTpl,

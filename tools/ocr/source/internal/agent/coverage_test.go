@@ -16,6 +16,7 @@ import (
 	"github.com/alibaba/open-code-review/internal/llm"
 	"github.com/alibaba/open-code-review/internal/llmloop"
 	"github.com/alibaba/open-code-review/internal/model"
+	"github.com/alibaba/open-code-review/internal/reviewtask"
 	"github.com/alibaba/open-code-review/internal/session"
 	"github.com/alibaba/open-code-review/internal/tool"
 )
@@ -306,7 +307,7 @@ func TestGroupPlanAndFilterPreserveDiffLiterals(test *testing.T) {
 	approved := "[]"
 	client.response = &llm.ChatResponse{Choices: []llm.Choice{{Message: llm.ResponseMessage{Content: &approved}}}}
 	reviewer.executeGroupReviewFilter(context.Background(), group, nil)
-	want := diffs + "\n" + buildGroupFilterCommentsJSON([]model.LlmComment{comment})
+	want := diffs + "\n" + reviewtask.FilterCommentsJSON([]model.LlmComment{comment})
 	if got := client.request.Messages[0].ExtractText(); got != want {
 		test.Errorf("filter message = %q, want %q", got, want)
 	}

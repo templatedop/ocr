@@ -1,7 +1,11 @@
 # Improved OCR
 
-`ocr-improvements.patch` changes [alibaba/open-code-review](https://github.com/alibaba/open-code-review) (Apache-2.0)
-at commit `f1cdcb96`. Build it with `sh tools/ocr/build.sh`.
+`source` holds the complete code of [alibaba/open-code-review](https://github.com/alibaba/open-code-review) (Apache-2.0)
+at commit `f1cdcb96`, with the changes below. The original code was committed first, so the history of `source` shows
+every changed line. It is a Go module of its own.
+
+Build it with `sh tools/ocr/build.sh`, or `cd tools/ocr/source && go build -o ocr ./cmd/opencodereview`.
+Run its tests with `go test ./...` in `source`.
 
 ## What changed
 

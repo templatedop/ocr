@@ -636,6 +636,21 @@ func TestManifestFlowGroupBudgetStopIsPartialWhenSomeFilesHaveComments(t *testin
 	if manifest.Coverage.Failed[0].Classification != session.FailureBudget {
 		t.Fatalf("b.go classification = %q, want budget", manifest.Coverage.Failed[0].Classification)
 	}
+	// a.go has findings but its review was cut short, so a resume repeats it.
+	state, err := session.LoadReviewResumeState(repoDir, a.session.SessionID)
+	if err != nil {
+		t.Fatalf("load session: %v", err)
+	}
+	if _, ok := state.ReusableItem(reviewItemFingerprint(a.reviewMode(), diffs[0])); ok {
+		t.Error("a partly reviewed file must be reviewed again on resume")
+	}
+	var warned bool
+	for _, w := range a.Warnings() {
+		warned = warned || (w.Type == "partial_review" && w.File == "a.go")
+	}
+	if !warned {
+		t.Error("want a partial_review warning for a.go")
+	}
 }
 
 func TestManifestFlowResumeRecordsParentAndReusedItem(t *testing.T) {

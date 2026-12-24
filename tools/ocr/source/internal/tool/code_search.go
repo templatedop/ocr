@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -35,11 +36,15 @@ func NewCodeSearch(fr *FileReader) *CodeSearchProvider { return &CodeSearchProvi
 func (p *CodeSearchProvider) Tool() Tool { return CodeSearch }
 
 func CodeSearchNoMatches(usePerlRegexp bool) string {
+	mode := "literal. If you intended a regex search, set use_perl_regexp: true."
 	if usePerlRegexp {
-		return "No matches found\nSearch mode: regex (use_perl_regexp: true)."
+		mode = "regex (use_perl_regexp: true)."
 	}
-	return "No matches found\nSearch mode: literal. If you intended a regex search, set use_perl_regexp: true."
+	return "No matches found\nSearch mode: " + mode +
+		"\nThe source of an external module is not in this repository, so searching again for its code will not find it."
 }
+
+var regexEscape = regexp.MustCompile(`\\([^\w\s])`)
 
 func (p *CodeSearchProvider) Execute(ctx context.Context, args map[string]any) (string, error) {
 	return p.Access.execute(ctx, args, p.FileReader, func(reader *FileReader) (string, error) {
@@ -75,10 +80,22 @@ func (p *CodeSearchProvider) execute(ctx context.Context, args map[string]any) (
 	}
 
 	result, err := p.gitGrep(ctx, searchText, caseSensitive, usePerlRegexp, pathspec)
-	if err != nil {
-		return "", err
+	if err != nil || !usePerlRegexp || result != CodeSearchNoMatches(true) {
+		return result, err
 	}
-	return result, nil
+
+	// A model often escapes only part of a Go signature, as in
+	// `func (h \*Handler) Pay`. That is a valid regex which matches nothing,
+	// because the bare parentheses form a group.
+	literal := regexEscape.ReplaceAllString(searchText, "$1")
+	if ValidateSearchText(literal, false) != "" {
+		return result, nil
+	}
+	found, err := p.gitGrep(ctx, literal, caseSensitive, false, pathspec)
+	if err != nil || strings.HasPrefix(found, "No matches found") {
+		return result, nil
+	}
+	return fmt.Sprintf("Note: The regex matched nothing. These lines contain the literal text %q.\n%s", literal, found), nil
 }
 
 func ValidateSearchText(query string, usePerlRegexp bool) string {

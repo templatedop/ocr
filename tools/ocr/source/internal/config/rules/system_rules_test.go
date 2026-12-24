@@ -501,7 +501,6 @@ func TestNewResolver_CustomRuleFileReference(t *testing.T) {
 	writeFile(t, workDir, "team.md", "CUSTOM_TEAM_RULE")
 	writeFile(t, workDir, "profile/rules.json", customConfig)
 	writeFile(t, workDir, "profile/team.md", "PROFILE_TEAM_RULE")
-	writeFile(t, workDir, "missing.json", `{"rules":[{"path":"main.go","rule":"missing.md"}]}`)
 	writeFile(t, repoDir, "team.md", "REPO_TEAM_RULE")
 	writeFile(t, repoDir, ".opencodereview/rule.json", `{"rules":[{"path":"main.go","rule":"PROJECT_RULE"}]}`)
 
@@ -515,7 +514,6 @@ func TestNewResolver_CustomRuleFileReference(t *testing.T) {
 		{"dot relative", "./rules.json", "CUSTOM_TEAM_RULE", "custom"},
 		{"nested relative", "profile/rules.json", "PROFILE_TEAM_RULE", "custom"},
 		{"absolute", filepath.Join(workDir, "rules.json"), "CUSTOM_TEAM_RULE", "custom"},
-		{"missing reference", "missing.json", "PROJECT_RULE", "project"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -529,6 +527,19 @@ func TestNewResolver_CustomRuleFileReference(t *testing.T) {
 					detail.Rule, detail.Source, tt.wantRule, tt.wantSource)
 			}
 		})
+	}
+}
+
+func TestNewResolver_MissingRuleReferenceIsAnError(t *testing.T) {
+	setTestHome(t, t.TempDir())
+	dir := t.TempDir()
+	config := filepath.Join(dir, "rule.json")
+	if err := os.WriteFile(config, []byte(`{"rules":[{"path":"**/*.go","rule":"no-such-file.md"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _, err := NewResolver(dir, config, ResolverOptions{})
+	if err == nil || !strings.Contains(err.Error(), "no-such-file.md") {
+		t.Fatalf("err = %v, want it to name the missing rule file", err)
 	}
 }
 

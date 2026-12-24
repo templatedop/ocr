@@ -163,15 +163,15 @@ func TestBudgetGate_PlanThreshold(t *testing.T) {
 				}
 			})
 			agent.args.Tools.Freeze()
-			dispatched, budgetHit, checkpoints, err := agent.dispatchBatch(t.Context(), 0, []model.ScanItem{item})
-			if err != nil {
-				t.Fatalf("dispatchBatch: %v", err)
+			agent.items = []model.ScanItem{item}
+			if _, err := agent.dispatchSubtasks(t.Context()); err != nil {
+				t.Fatalf("dispatchSubtasks: %v", err)
 			}
-			if dispatched != testCase.wantDispatched || int64(len(checkpoints)) != testCase.wantDispatched {
-				t.Errorf("dispatched=%d, checkpoints=%d, want both %d", dispatched, len(checkpoints), testCase.wantDispatched)
+			if cov := agent.Coverage(); cov.Completed != testCase.wantDispatched || cov.NotRun != 1-testCase.wantDispatched {
+				t.Errorf("coverage = %+v, want %d completed", cov, testCase.wantDispatched)
 			}
-			if budgetHit != testCase.wantBudgetHit || agent.BudgetExceeded() != testCase.wantBudgetHit {
-				t.Errorf("budgetHit=%v, BudgetExceeded=%v, want both %v", budgetHit, agent.BudgetExceeded(), testCase.wantBudgetHit)
+			if agent.BudgetExceeded() != testCase.wantBudgetHit {
+				t.Errorf("BudgetExceeded=%v, want %v", agent.BudgetExceeded(), testCase.wantBudgetHit)
 			}
 			if calls := atomic.LoadInt64(&client.calls); calls != testCase.wantCalls {
 				t.Errorf("LLM calls = %d, want %d", calls, testCase.wantCalls)

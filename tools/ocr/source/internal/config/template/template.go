@@ -51,6 +51,7 @@ type ScanTemplate struct {
 	DedupTask             *LlmConversation `json:"DEDUP_TASK,omitempty"`
 	DedupMinComments      int              `json:"DEDUP_MIN_COMMENTS,omitempty"`
 	ProjectSummaryTask    *LlmConversation `json:"PROJECT_SUMMARY_TASK,omitempty"`
+	ReviewFilterTask      *LlmConversation `json:"REVIEW_FILTER_TASK,omitempty"`
 }
 
 // ReviewRounds returns the effective per-group round count, never below 1.
@@ -299,6 +300,28 @@ func (t *ScanTemplate) ApplyLanguage(lang string) {
 	applyLanguage(&t.MemoryCompressionTask, instruction)
 }
 
+const rulesOnlyInstruction = "\n\n## Rules only\n" +
+	"This section overrides any broader focus above. Report an issue only when it breaks a rule in the review checklist you are given. " +
+	"Do not report other defects, performance ideas, maintainability remarks or style, even when they look valid."
+
+// ApplyRulesOnly restricts findings to the project's own review rules.
+func (t *Template) ApplyRulesOnly() {
+	applyRulesOnly(&t.MainTask, t.PlanTask)
+}
+
+// ApplyRulesOnly is the scan-template counterpart of Template's method.
+func (t *ScanTemplate) ApplyRulesOnly() {
+	applyRulesOnly(&t.MainTask, t.PlanTask)
+}
+
+func applyRulesOnly(conversations ...*LlmConversation) {
+	for _, conv := range conversations {
+		if conv != nil {
+			applyLanguage(conv, rulesOnlyInstruction)
+		}
+	}
+}
+
 func (t *Template) Validate() error {
 	if t.MaxTokens <= 0 {
 		return fmt.Errorf("max_tokens must be positive")
@@ -340,6 +363,7 @@ func (t *ScanTemplate) Validate() error {
 		"RE_LOCATION_TASK":        t.ReLocationTask,
 		"DEDUP_TASK":              t.DedupTask,
 		"PROJECT_SUMMARY_TASK":    t.ProjectSummaryTask,
+		"REVIEW_FILTER_TASK":      t.ReviewFilterTask,
 	}, ""); err != nil {
 		return fmt.Errorf("scan: %w", err)
 	}
