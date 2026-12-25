@@ -45,6 +45,9 @@ type GracePolicy struct {
 	Messages     []llm.Message
 	Tools        []llm.ToolDef
 	ReportErrors bool
+	// Rounds is how many final requests the model gets to submit its findings
+	// and finish. Zero means one. A spent token budget always gets one.
+	Rounds int
 }
 
 type Task struct {

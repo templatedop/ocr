@@ -738,13 +738,20 @@ func (a *Agent) executeSubtask(ctx context.Context, it model.ScanItem) (bool, fi
 		// stays for the resume records and warnings that already match on it.
 		return false, fileOutcome{
 			reason:    "main_task did not complete before stopping: " + stop.Reason(),
-			retryable: stop == llmloop.StopEmptyRounds || stop == llmloop.StopOutputLimit,
+			retryable: worthRetrying(stop),
 		}, nil
 	}
 	if a.runner.DroppedFinding(it.Path) {
 		return false, fileOutcome{reason: "a finding could not be recorded", retryable: true}, nil
 	}
 	return true, fileOutcome{}, nil
+}
+
+// worthRetrying reports whether a second attempt at a file may finish where the
+// first stopped. Sampling differs between attempts, so a model that ran in
+// circles once usually does not do so again; a spent limit would be met again.
+func worthRetrying(stop llmloop.MainLoopStop) bool {
+	return stop == llmloop.StopEmptyRounds || stop == llmloop.StopOutputLimit || stop == llmloop.StopRepeating
 }
 
 // maybeRunPlan invokes PLAN_TASK on the file and returns a human-readable

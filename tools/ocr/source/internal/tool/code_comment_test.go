@@ -400,3 +400,13 @@ func TestParseComments_NormalizePath(t *testing.T) {
 		}
 	}
 }
+
+func TestParseComments_SingleObject(t *testing.T) {
+	finding := map[string]any{"content": "bug", "path": "a.go"}
+	for name, value := range map[string]any{"object": finding, "string": `{"content":"bug","path":"a.go"}`} {
+		comments, errMsg := ParseComments(map[string]any{"comments": value})
+		if errMsg != "" || len(comments) != 1 || comments[0].Content != "bug" {
+			t.Errorf("%s: comments = %+v, error = %q", name, comments, errMsg)
+		}
+	}
+}

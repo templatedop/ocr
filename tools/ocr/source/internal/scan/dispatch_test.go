@@ -13,6 +13,7 @@ import (
 
 	"github.com/alibaba/open-code-review/internal/config/template"
 	"github.com/alibaba/open-code-review/internal/llm"
+	"github.com/alibaba/open-code-review/internal/llmloop"
 	"github.com/alibaba/open-code-review/internal/model"
 	"github.com/alibaba/open-code-review/internal/reviewtask"
 	"github.com/alibaba/open-code-review/internal/session"
@@ -304,5 +305,17 @@ func TestDispatch_CancelledRunKeepsFinishedFilesForResume(t *testing.T) {
 	}
 	if client.count("b.go") != 1 {
 		t.Error("a cancelled run must not start a second pass")
+	}
+}
+
+func TestWorthRetrying(t *testing.T) {
+	want := map[llmloop.MainLoopStop]bool{
+		llmloop.StopEmptyRounds: true, llmloop.StopOutputLimit: true, llmloop.StopRepeating: true,
+		llmloop.StopMaxRounds: false, llmloop.StopTokenBudget: false, llmloop.StopCompression: false,
+	}
+	for stop, retry := range want {
+		if got := worthRetrying(stop); got != retry {
+			t.Errorf("worthRetrying(%v) = %v, want %v", stop, got, retry)
+		}
 	}
 }

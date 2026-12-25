@@ -101,13 +101,19 @@ func ParseComments(args map[string]any) ([]model.LlmComment, string) {
 func parseCommentsInner(args map[string]any, defaultPath string) ([]model.LlmComment, *CommentRepair, string) {
 	var rawComments []any
 	var repair *CommentRepair
-	if arr, ok := args["comments"].([]any); ok && len(arr) > 0 {
+	if obj, ok := args["comments"].(map[string]any); ok && len(obj) > 0 {
+		rawComments = []any{obj}
+	} else if arr, ok := args["comments"].([]any); ok && len(arr) > 0 {
 		rawComments = arr
 	} else if s, ok := args["comments"].(string); ok && s != "" {
 		if err := json.Unmarshal([]byte(s), &rawComments); err != nil {
 			// A string here is a schema violation that in practice fails to
 			// parse and takes the whole batch with it. Try the repair first.
 			entries, rep := parseRepairedComments(s)
+			var obj map[string]any
+			if json.Unmarshal([]byte(s), &obj) == nil && len(obj) > 0 {
+				entries, rep = []any{obj}, nil
+			}
 			if entries == nil {
 				// Keep "invalid character" as the parser produced it: that
 				// phrasing is what leads the model to regenerate the batch,

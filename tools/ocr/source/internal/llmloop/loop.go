@@ -451,14 +451,17 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 		thinking := resp.ReasoningContent()
 		repeated := 0
 		for _, call := range calls {
-			if repeats.repeats(call, messages) {
+			if answer, repeat := repeats.answer(call, messages, taskKey); repeat {
 				repeated++
 				hasValidResult = true
-				results = append(results, ToolCallResult{ToolCallID: call.ID, Name: call.Function.Name, Result: repeatMessage})
+				results = append(results, ToolCallResult{ToolCallID: call.ID, Name: call.Function.Name, Result: answer})
 				continue
 			}
 			cp := r.executeTool(ctx, request.Tools, taskKey, call, rec, thinking)
-			repeats.remember(call, cp.Content)
+			if repeats.remember(call, cp.Content, taskKey) {
+				repeated++
+				cp.Content += "\n" + sameCodeMessage
+			}
 			if cp.Action == Fail {
 				return false, StopNone, fmt.Errorf("task failed: %s", cp.Content)
 			} else if cp.Action == Complete {
@@ -580,13 +583,38 @@ func (r *Runner) runGraceRound(ctx context.Context, messages []llm.Message, task
 		messages = append(messages, llm.NewTextMessage("user", repeatFinalMessage))
 	}
 
-	if ctx.Err() != nil {
-		fmt.Fprintf(stdout.Writer(), "[ocr] Grace round skipped for %s: context cancelled\n", taskKey)
-		return false, stop, ctx.Err()
+	// A model often submits its findings in one reply and would finish in the
+	// next. Only a stop that leaves tokens to spend allows for that.
+	rounds := 1
+	_, limited := r.deps.LLMClient.(llm.FinalSubmissionClient)
+	if !limited && (stop == StopRepeating || stop == StopMaxRounds) {
+		rounds = max(r.task.Grace.Rounds, 1)
 	}
+	for round := 1; ; round++ {
+		if ctx.Err() != nil {
+			fmt.Fprintf(stdout.Writer(), "[ocr] Grace round skipped for %s: context cancelled\n", taskKey)
+			return false, stop, ctx.Err()
+		}
+		reply, finalStop, err := r.finalRequest(ctx, messages, taskKey, sessionID, started, stop)
+		if err != nil || reply.done || round >= rounds || finalStop == StopTokenBudget || r.tokenBudgetExceeded() {
+			return reply.completed, finalStop, err
+		}
+		messages = append(messages, reply.messages...)
+		messages = append(messages, llm.NewTextMessage("user", finishMessage))
+	}
+}
 
+// finalReply is what one request of the final phase led to. done is set once
+// the model declared the task finished or failed.
+type finalReply struct {
+	completed, done bool
+	messages        []llm.Message
+}
+
+func (r *Runner) finalRequest(ctx context.Context, messages []llm.Message, taskKey string, sessionID string, started bool, stop MainLoopStop) (finalReply, MainLoopStop, error) {
+	graceDefs := r.task.Grace.Tools
 	fs := r.deps.Session.GetOrCreateFileSession(taskKey)
-	rec := fs.AppendTaskRecord(r.task.MainTaskType, messages)
+	rec := fs.AppendTaskRecord(r.task.MainTaskType, append([]llm.Message(nil), messages...))
 	startTime := time.Now()
 	reqCtx := r.RequestContext(ctx, taskKey, rec.Type, rec.RequestNo)
 
@@ -615,11 +643,11 @@ func (r *Runner) runGraceRound(ctx context.Context, messages []llm.Message, task
 		telemetry.RecordLLMResult(llmSpan, duration, 0, r.progressError(err))
 		llmSpan.End()
 		if errors.Is(err, llm.ErrTokenBudget) {
-			return false, StopTokenBudget, nil
+			return finalReply{}, StopTokenBudget, nil
 		}
 		fmt.Fprintf(stdout.Writer(), "[ocr] Grace round LLM error for %s: %v\n", taskKey, r.progressError(err))
 		telemetry.RecordLLMRequest(ctx, r.deps.Model, duration, 0, "error")
-		return false, stop, fmt.Errorf("final submission: %w", err)
+		return finalReply{}, stop, fmt.Errorf("final submission: %w", err)
 	}
 
 	rec.SetResponse(resp, duration)
@@ -636,21 +664,26 @@ func (r *Runner) runGraceRound(ctx context.Context, messages []llm.Message, task
 	telemetry.RecordLLMRequest(ctx, r.deps.Model, duration, totalTokens, "ok")
 
 	calls := resp.ToolCalls()
-	if len(calls) == 0 {
-		return false, stop, nil
+	thinking := resp.ReasoningContent()
+	native := resp.Native()
+	var reply finalReply
+	if content := resp.VisibleContent(); len(calls) > 0 || content != "" || native.Payload != nil || thinking != "" {
+		reply.messages = append(reply.messages, llm.NewToolCallMessage(content, calls, native, thinking))
 	}
 
 	// Any explicit failure keeps the round incomplete, even if another tool
 	// in the same response reported completion.
 	completed := false
 	failed := false
-	thinking := resp.ReasoningContent()
 	for _, call := range calls {
 		checkpoint := r.executeTool(ctx, request.Tools, taskKey, call, rec, thinking)
 		completed = completed || checkpoint.Action == Complete
 		failed = failed || checkpoint.Action == Fail
+		reply.messages = append(reply.messages, llm.NewToolResultMessage(call.ID, checkpoint.Content))
 	}
-	return completed && !failed, stop, nil
+	reply.completed = completed && !failed
+	reply.done = completed || failed
+	return reply, stop, nil
 }
 
 // addNextMessage extends the conversation with the assistant message and

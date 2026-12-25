@@ -6,6 +6,8 @@ package telemetry
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -128,7 +130,8 @@ func PrintToolCallError(toolName string, err error) {
 // It picks the most human-readable fields depending on the argument keys.
 func summarizeArgs(args map[string]any) string {
 	parts := make([]string, 0, len(args))
-	for k, v := range args {
+	for _, k := range slices.Sorted(maps.Keys(args)) {
+		v := args[k]
 		s := fmt.Sprint(v)
 		switch k {
 		case "path":
@@ -136,7 +139,14 @@ func summarizeArgs(args map[string]any) string {
 		case "search", "query", "pattern":
 			return strconv.Quote(s)
 		default:
-			if len(s) <= 50 {
+			// Leaving a long search text out made the call look as if it had none.
+			if _, isText := v.(string); isText && len(s) > 50 {
+				s = strings.Join(strings.Fields(s), " ")
+				if runes := []rune(s); len(runes) > 50 {
+					s = string(runes[:50]) + "…"
+				}
+			}
+			if len(s) <= 50 || strings.HasSuffix(s, "…") {
 				parts = append(parts, fmt.Sprintf("%s=%s", k, s))
 			}
 		}

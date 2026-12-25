@@ -159,12 +159,15 @@ func TestRunMainTask_GraceRoundIsAMainTaskRound(t *testing.T) {
 	const graceDelay = 20 * time.Millisecond
 
 	cases := []struct {
-		name   string
-		client *metaCaptureClient
-		want   func(t *testing.T, grace *session.TaskRecord)
+		name         string
+		wantRequests int
+		client       *metaCaptureClient
+		want         func(t *testing.T, grace *session.TaskRecord)
 	}{
 		{
 			name: "response recorded",
+			// The reply does not finish the task, so all three final requests go out.
+			wantRequests: 4,
 			client: &metaCaptureClient{respond: func(n int) *llm.ChatResponse {
 				if n == 0 {
 					return fileReadToolCallResponse("call_1", `{"path":"main.go"}`)
@@ -179,7 +182,8 @@ func TestRunMainTask_GraceRoundIsAMainTaskRound(t *testing.T) {
 			},
 		},
 		{
-			name: "suppressed error recorded",
+			name:         "suppressed error recorded",
+			wantRequests: 2,
 			client: &metaCaptureClient{respondErr: func(n int) (*llm.ChatResponse, error) {
 				if n == 0 {
 					return fileReadToolCallResponse("call_1", `{"path":"main.go"}`), nil
@@ -219,8 +223,8 @@ func TestRunMainTask_GraceRoundIsAMainTaskRound(t *testing.T) {
 			}
 
 			reqs := tc.client.requests()
-			if len(reqs) != 2 {
-				t.Fatalf("got %d requests, want 2", len(reqs))
+			if len(reqs) != tc.wantRequests {
+				t.Fatalf("got %d requests, want %d", len(reqs), tc.wantRequests)
 			}
 			wantMeta(t, reqs[1], llm.RequestMeta{
 				Provider:  "openai",
@@ -231,8 +235,8 @@ func TestRunMainTask_GraceRoundIsAMainTaskRound(t *testing.T) {
 			})
 
 			recs := deps.Session.GetOrCreateFileSession("main.go").TaskRecords[session.MainTask]
-			if len(recs) != 2 {
-				t.Fatalf("session holds %d main_task records, want 2", len(recs))
+			if len(recs) != tc.wantRequests {
+				t.Fatalf("session holds %d main_task records, want %d", len(recs), tc.wantRequests)
 			}
 			grace := recs[1]
 			if grace.Duration < graceDelay/2 {

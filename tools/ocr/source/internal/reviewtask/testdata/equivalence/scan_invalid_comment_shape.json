@@ -12,8 +12,8 @@
       "tool_call_number": 2,
       "tool_name": "code_comment",
       "file_path": "sample.go",
-      "arguments": "{\"comments\":{\"path\":\"sample.go\",\"content\":\"issue\",\"existing_code\":\"package main\"}} trailing text",
-      "error": "Error: 'comments' array is required. Got args: {\"comments\":{\"content\":\"issue\",\"existing_code\":\"package main\",\"path\":\"sample.go\"}}"
+      "arguments": "{\"comments\":42} trailing text",
+      "error": "Error: 'comments' array is required. Got args: {\"comments\":42}"
     }
   ],
   "metadata": [
@@ -129,7 +129,7 @@
               "type": "function",
               "function": {
                 "name": "code_comment",
-                "arguments": "{\"comments\":{\"path\":\"sample.go\",\"content\":\"issue\",\"existing_code\":\"package main\"}} trailing text"
+                "arguments": "{\"comments\":42} trailing text"
               }
             }
           ],
@@ -147,8 +147,8 @@
         "ToolResults": [
           {
             "ToolName": "code_comment",
-            "Arguments": "{\"comments\":{\"path\":\"sample.go\",\"content\":\"issue\",\"existing_code\":\"package main\"}} trailing text",
-            "Result": "Error: 'comments' array is required. Got args: {\"comments\":{\"content\":\"issue\",\"existing_code\":\"package main\",\"path\":\"sample.go\"}}",
+            "Arguments": "{\"comments\":42} trailing text",
+            "Result": "Error: 'comments' array is required. Got args: {\"comments\":42}",
             "OK": false,
             "Duration": 0
           }
@@ -196,14 +196,14 @@
                 "type": "function",
                 "function": {
                   "name": "code_comment",
-                  "arguments": "{\"comments\":{\"path\":\"sample.go\",\"content\":\"issue\",\"existing_code\":\"package main\"}} trailing text"
+                  "arguments": "{\"comments\":42} trailing text"
                 }
               }
             ]
           },
           {
             "role": "tool",
-            "content": "Error: 'comments' array is required. Got args: {\"comments\":{\"content\":\"issue\",\"existing_code\":\"package main\",\"path\":\"sample.go\"}}",
+            "content": "Error: 'comments' array is required. Got args: {\"comments\":42}",
             "tool_call_id": "call_comment"
           }
         ],
@@ -727,14 +727,14 @@
               "type": "function",
               "function": {
                 "name": "code_comment",
-                "arguments": "{\"comments\":{\"path\":\"sample.go\",\"content\":\"issue\",\"existing_code\":\"package main\"}} trailing text"
+                "arguments": "{\"comments\":42} trailing text"
               }
             }
           ]
         },
         {
           "role": "tool",
-          "content": "Error: 'comments' array is required. Got args: {\"comments\":{\"content\":\"issue\",\"existing_code\":\"package main\",\"path\":\"sample.go\"}}",
+          "content": "Error: 'comments' array is required. Got args: {\"comments\":42}",
           "tool_call_id": "call_comment"
         }
       ],

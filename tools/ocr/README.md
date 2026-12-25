@@ -28,8 +28,17 @@ Run its tests with `go test ./...` in `source`.
 | 15 | "No matches" did not say why | It says that code of external modules is not in the repository |
 | 16 | Every skipped file was logged as "filtered by path/extension rules" | The log and `coverage.excluded` give the real reason |
 | 17 | A finding whose own text takes it back was reported | It is removed (scan) |
+| 18 | A file stopped by change 13 or by the 60-round limit had one reply to finish, and most used it up on a finding | It has three, and a file that kept repeating itself is tried again at the end |
+| 19 | The model could send the same finding again and again | An identical one is refused, and three rounds of only rewording end the review of that file |
+| 20 | Reading lines again with a slightly different range counted as new | It counts as a repeat |
+| 21 | A finding sent as one object instead of a list was lost | It is accepted |
+| 22 | The log left out search texts of more than 50 characters | It shows the first 50 |
 
-Changes 13 to 17 come from the first scan with Qwen.
+Changes 13 to 17 come from the first scan with Qwen, 18 to 22 from the second and third.
+18 to 22 have been tested with a stand-in model only.
+
+`scan-background.txt` can be passed as `--background "$(cat scan-background.txt)"`. The one Qwen scan with an earlier,
+longer version of it finished fewer files and used more tokens than the one without it, so leave it out for now.
 
 Also new: `--rules-only` (scan and review) reports only what breaks your own rules, `--skip-generated` (scan) leaves out
 generated files, and long messages are counted in tokens once instead of every round.

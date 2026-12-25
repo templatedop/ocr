@@ -308,7 +308,8 @@ func TestSummarizeArgs(t *testing.T) {
 		{"query key returns quoted", map[string]any{"query": "world"}, `"world"`},
 		{"pattern key returns quoted", map[string]any{"pattern": "*.go"}, `"*.go"`},
 		{"generic short value", map[string]any{"foo": "bar"}, "foo=bar"},
-		{"long value skipped", map[string]any{"data": string(make([]byte, 60))}, ""},
+		{"long value shortened", map[string]any{"data": strings.Repeat("é", 60)}, "data=" + strings.Repeat("é", 50) + "…"},
+		{"keys in a fixed order", map[string]any{"c": 3, "a": 1, "b": 2}, "a=1 b=2 c=3"},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

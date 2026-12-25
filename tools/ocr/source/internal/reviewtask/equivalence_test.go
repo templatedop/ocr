@@ -68,7 +68,7 @@ func TestReviewExecutionEquivalence(t *testing.T) {
 				case "invalid":
 					client.responses = append([]*llm.ChatResponse{taskDoneResponseWithArguments(`{"state":1}`)}, client.responses...)
 				case "invalid_comment_shape":
-					comment.Choices[0].Message.ToolCalls[0].Function.Arguments = `{"comments":{"path":"sample.go","content":"issue","existing_code":"package main"}} trailing text`
+					comment.Choices[0].Message.ToolCalls[0].Function.Arguments = `{"comments":42} trailing text`
 				case "repaired":
 					serialized := `[{"path":"sample.go","content":"the name suggests "a trusted proxy exists" here","existing_code":"package main"},{"path":"sample.go","content":"this uses "untrusted data" directly","existing_code":"func main() {}"}]`
 					arguments, err := json.Marshal(map[string]any{"comments": serialized})
