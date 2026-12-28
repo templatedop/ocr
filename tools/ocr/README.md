@@ -33,9 +33,10 @@ Run its tests with `go test ./...` in `source`.
 | 20 | Reading lines again with a slightly different range counted as new | It counts as a repeat |
 | 21 | A finding sent as one object instead of a list was lost | It is accepted |
 | 22 | The log left out search texts of more than 50 characters | It shows the first 50 |
+| 23 | A finding that ends with "No issue here" was reported | It is removed (scan), like those of change 17 |
 
 Changes 13 to 17 come from the first scan with Qwen, 18 to 22 from the second and third.
-18 to 22 have been tested with a stand-in model only.
+With 18 to 22, a scan with Qwen finished all 105 files for the first time. 23 comes from that scan.
 
 `scan-background.txt` can be passed as `--background "$(cat scan-background.txt)"`. The one Qwen scan with an earlier,
 longer version of it finished fewer files and used more tokens than the one without it, so leave it out for now.

@@ -16,12 +16,16 @@ func TestWithdrawnComments(t *testing.T) {
 		{Content: "Dropping the index makes the query slow."},
 		{Content: "On a closer look the limit is always positive.\n\nWithdrawing this finding."},
 		{Content: "The error is lost. The input does not pass check 3 of the validator, and the caller sees success."},
+		{Content: "**The error is logged only.**\n\nActually, this is handled correctly - it returns early. No issue here."},
+		{Content: "**The branch is dead.** Let me correct that: the reject case is right. No bug. Disregard.**"},
+		{Content: "The caller gets a nil error and the log says: No issue here. The write is lost."},
+		{Content: "The operator is told that there is no issue here."},
 	}
 	got := WithdrawnComments(comments)
-	if len(got) != 2 {
-		t.Fatalf("withdrawn = %v, want 0 and 3", got)
+	if len(got) != 4 {
+		t.Fatalf("withdrawn = %v, want 0, 3, 5 and 6", got)
 	}
-	for _, i := range []int{0, 3} {
+	for _, i := range []int{0, 3, 5, 6} {
 		if _, ok := got[i]; !ok {
 			t.Errorf("comment %d takes itself back and must be dropped", i)
 		}
