@@ -39,10 +39,11 @@ Run its tests with `go test ./...` in `source`.
 | 26 | `ocr review` logged every skipped file as "filtered by path/extension rules" | It gives the real reason, as the scan does |
 | 27 | `exclude` in `rule.json` keeps files out of the review, but the model could still search and read them | `"hide": ["docs/**"]` in `rule.json` blocks that too. It does not change which files are reviewed |
 | 28 | `ocr review` reported findings whose own text ends with "this is not a finding" or "let me withdraw this" | They are removed, as in a scan (changes 17 and 23) |
+| 29 | A regex with an open bracket, such as `AuthorizePayment(sctx`, failed with an error | OCR searches again with the brackets taken literally, also when a valid regex matches nothing (extends change 14) |
 
 Changes 13 to 17 come from the first scan with Qwen, 18 to 22 from the second and third.
 With 18 to 22, a scan with Qwen finished all 105 files for the first time. 23 comes from that scan.
-24 to 28 come from the first runs of `ocr review` with the codegraph MCP server.
+24 to 29 come from the first runs of `ocr review` with the codegraph MCP server.
 
 `scan-background.txt` can be passed as `--background "$(cat scan-background.txt)"`. The one Qwen scan with an earlier,
 longer version of it finished fewer files and used more tokens than the one without it, so leave it out for now.

@@ -89,22 +89,50 @@ func (p *CodeSearchProvider) execute(ctx context.Context, args map[string]any) (
 
 func (p *CodeSearchProvider) search(ctx context.Context, searchText string, caseSensitive, usePerlRegexp bool, pathspec []string) (string, error) {
 	result, err := p.gitGrep(ctx, searchText, caseSensitive, usePerlRegexp, pathspec)
-	if err != nil || !usePerlRegexp || result != CodeSearchNoMatches(true) {
+	if ctx.Err() != nil || !usePerlRegexp || (err == nil && result != CodeSearchNoMatches(true)) {
 		return result, err
 	}
 
 	// A model often escapes only part of a Go signature, as in
-	// `func (h \*Handler) Pay`. That is a valid regex which matches nothing,
-	// because the bare parentheses form a group.
+	// `func (h \*Handler) Pay`. Its bare parentheses form a group, so it matches
+	// nothing, or is no valid regex at all if one is left open.
 	literal := regexEscape.ReplaceAllString(searchText, "$1")
-	if ValidateSearchText(literal, false) != "" {
-		return result, nil
+	if ValidateSearchText(literal, false) == "" {
+		if found, err := p.gitGrep(ctx, literal, caseSensitive, false, pathspec); err == nil && !strings.HasPrefix(found, "No matches found") {
+			return fmt.Sprintf("Note: The regex matched nothing. These lines contain the literal text %q.\n%s", literal, found), nil
+		}
 	}
-	found, err := p.gitGrep(ctx, literal, caseSensitive, false, pathspec)
-	if err != nil || strings.HasPrefix(found, "No matches found") {
-		return result, nil
+	escaped := escapeParentheses(searchText)
+	if escaped == searchText {
+		return result, err
 	}
-	return fmt.Sprintf("Note: The regex matched nothing. These lines contain the literal text %q.\n%s", literal, found), nil
+	found, escapedErr := p.gitGrep(ctx, escaped, caseSensitive, true, pathspec)
+	switch {
+	case escapedErr != nil:
+		return result, err
+	case strings.HasPrefix(found, "No matches found"):
+		return found, nil
+	}
+	return fmt.Sprintf("Note: The regex matched nothing as written. These lines match %q.\n%s", escaped, found), nil
+}
+
+// escapeParentheses escapes the parentheses that are not escaped yet.
+func escapeParentheses(pattern string) string {
+	var b strings.Builder
+	for i := 0; i < len(pattern); i++ {
+		switch c := pattern[i]; {
+		case c == '\\' && i+1 < len(pattern):
+			b.WriteByte(c)
+			i++
+			b.WriteByte(pattern[i])
+		case c == '(' || c == ')':
+			b.WriteByte('\\')
+			b.WriteByte(c)
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
 }
 
 func ValidateSearchText(query string, usePerlRegexp bool) string {
