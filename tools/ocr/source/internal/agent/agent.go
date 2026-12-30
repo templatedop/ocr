@@ -1889,6 +1889,21 @@ func (a *Agent) executeGroupPlanPhase(ctx context.Context, g FileGroup, concaten
 	return resp.Content(), nil
 }
 
+// dropWithdrawn removes the comments of this round whose own text takes them back.
+func (a *Agent) dropWithdrawn(g FileGroup, from map[string]int) {
+	if a.args.CommentCollector == nil {
+		return
+	}
+	for _, d := range g.Diffs {
+		withdrawn := reviewtask.WithdrawnComments(a.args.CommentCollector.CommentsForPath(d.NewPath))
+		maps.DeleteFunc(withdrawn, func(i int, _ struct{}) bool { return i < from[d.NewPath] })
+		if len(withdrawn) > 0 {
+			a.args.CommentCollector.RemoveByPathAndIndices(d.NewPath, withdrawn)
+			fmt.Fprintf(stdout.Writer(), "[ocr] Removed %d finding(s) in %s that the model withdrew itself\n", len(withdrawn), d.NewPath)
+		}
+	}
+}
+
 // executeGroupReviewFilter runs the REVIEW_FILTER_TASK for a file group.
 // When from is non-nil, only comments at indices >= from[path] for each path
 // are candidates for filtering (per-round isolation). When from is nil, all
@@ -1900,13 +1915,16 @@ func (a *Agent) executeGroupReviewFilter(ctx context.Context, g FileGroup, from 
 	telemetry.SetAttr(span, "group.label", groupKey)
 
 	ft := a.args.Template.ReviewFilterTask
-	if ft == nil || len(ft.Messages) == 0 {
-		return
-	}
-
+	hasTask := ft != nil && len(ft.Messages) > 0
 	if a.args.SkipFilter {
 		telemetry.SetAttr(span, "skipped", true)
-		fmt.Fprintf(stdout.Writer(), "[ocr] Review filter skipped for group %q (--no-filter)\n", groupKey)
+		if hasTask {
+			fmt.Fprintf(stdout.Writer(), "[ocr] Review filter skipped for group %q (--no-filter)\n", groupKey)
+		}
+		return
+	}
+	a.dropWithdrawn(g, from)
+	if !hasTask {
 		return
 	}
 

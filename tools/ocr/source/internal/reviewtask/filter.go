@@ -73,7 +73,8 @@ func FilterTools(subject string) []llm.ToolDef {
 
 // withdrawal matches a sentence in which the model takes its own finding back,
 // or a closing sentence that says there is nothing to report.
-var withdrawal = regexp.MustCompile(`(?i)\b(this finding does not pass|dropping (it|this finding)\.|(withdrawing|retracting) this finding)` +
+var withdrawal = regexp.MustCompile(`(?i)\b(this finding does not pass|dropping (it|this finding)\.|(withdrawing|retracting) this finding|let me withdraw this)` +
+	`|(^|[.!?*]\s+)(this is not a finding\b|actually, this is not a real (problem|issue|bug)\b)` +
 	`|(^|[.!?*]\s+)(no (issue|bug|defect)( here)?|disregard( this( finding)?)?)[.!]?[\s*]*$`)
 
 // WithdrawnComments returns the indices of comments whose own text says that

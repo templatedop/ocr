@@ -1129,3 +1129,16 @@ func TestClassifyMainLoopStop(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteGroupReviewFilter_DropsWithdrawnFindings(t *testing.T) {
+	collector := tool.NewCommentCollector()
+	for _, content := range []string{"Earlier round. Dropping this finding.", "The error is lost.", "The loop never ends. This is not a finding."} {
+		collector.Add(model.LlmComment{Path: "a.go", Content: content})
+	}
+	a := New(Args{CommentCollector: collector})
+	a.executeGroupReviewFilter(t.Context(), FileGroup{Diffs: []model.Diff{{NewPath: "a.go"}}}, map[string]int{"a.go": 1})
+	got := collector.Comments()
+	if len(got) != 2 || got[1].Content != "The error is lost." {
+		t.Errorf("comments = %+v, want the earlier one and the lost error", got)
+	}
+}
