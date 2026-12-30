@@ -302,10 +302,29 @@ func TestRun_SameSearchOverChangingFilesEndsTheReview(t *testing.T) {
 	if searches != 8 {
 		t.Errorf("searches = %d, want 8: five over different files, then three rounds with a warning", searches)
 	}
-	if got := lastText(client.requests[5]); strings.Contains(got, "different file_patterns") {
+	if got := lastText(client.requests[5]); strings.Contains(got, "searching for the same text") {
 		t.Errorf("the fifth search was already refused: %q", got)
 	}
-	if got := lastText(client.requests[6]); !strings.HasPrefix(got, "result 6") || !strings.Contains(got, "different file_patterns") {
+	if got := lastText(client.requests[6]); !strings.HasPrefix(got, "result 6") || !strings.Contains(got, "searching for the same text") {
 		t.Errorf("answer to the sixth search = %q, want its result and a warning", got)
+	}
+}
+
+func TestRun_SameSearchWithChangingOptionsEndsTheReview(t *testing.T) {
+	client := &limitClient{}
+	for i := range 12 {
+		client.replies = append(client.replies, callReply(fmt.Sprint("s", i), "code_search", fmt.Sprintf(
+			`{"search_text":"swagger","file_patterns":["docs/api.json"],"side":%q,"case_sensitive":%t,"use_perl_regexp":%t}`,
+			[]string{"old", "new", ""}[i/4], i%2 == 0, i%4 < 2)))
+	}
+	client.replies = append(client.replies, callReply("done", "task_done", `{}`))
+	searches := 0
+	runner := searchRunner(t, client, &searches)
+	result, err := runner.Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
+	if err != nil || result.StopReason != StopRepeating {
+		t.Fatalf("result = %+v, err = %v, want repeated_calls", result, err)
+	}
+	if searches != 8 {
+		t.Errorf("searches = %d, want 8", searches)
 	}
 }

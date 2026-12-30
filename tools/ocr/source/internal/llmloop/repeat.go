@@ -19,7 +19,7 @@ import (
 const maxRepeatRounds = 3
 
 // maxSameSearch is how often one text may be searched for with different file
-// filters before a further search counts as a repeat.
+// filters or options before a further search counts as a repeat.
 const maxSameSearch = 5
 
 const repeatMessage = "You already made this exact call and its result is still in this conversation. " +
@@ -39,7 +39,7 @@ const findingKnownMessage = "This finding is already recorded. Do not submit it 
 const sameCodeMessage = "You already submitted a finding for the same code. " +
 	"Do not reword or correct findings that are recorded. If you have no different finding, call task_done."
 
-const sameSearchMessage = "You keep searching for the same text with different file_patterns. " +
+const sameSearchMessage = "You keep searching for the same text with different file_patterns or options. " +
 	"If you have enough to decide, submit your findings and call task_done. Otherwise search for something more specific."
 
 const finishMessage = "Your findings so far are recorded. Submit any that are missing, then call task_done. No other tool is available."
@@ -50,7 +50,7 @@ const finishMessage = "Your findings so far are recorded. Submit any that are mi
 type repeatGuard struct {
 	resultID map[string]string // lookup signature to the ID of the call that answered it
 	reads    []readLines
-	searches map[string]int  // searches run, by everything but their file filter
+	searches map[string]int  // searches run, by their text
 	findings map[string]bool // submitted findings, by content and by the code they are about
 }
 
@@ -92,7 +92,7 @@ func (g *repeatGuard) answer(call llm.ToolCall, messages []llm.Message, taskKey 
 
 // remember records an executed call. It returns a warning for the model if the
 // call was new but brought it hardly further: findings only about code that
-// already has one, or one more search for the same text in other files. The
+// already has one, or one more search for the same text. The
 // result stands, but a model that does nothing else is going round in circles.
 func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) string {
 	if result == "" || strings.HasPrefix(result, "Error") {
@@ -120,28 +120,25 @@ func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) string
 			g.reads = append(g.reads, lines)
 		}
 	}
-	if search, ok := searchWithoutFiles(call); ok {
-		g.searches[search]++
-		if g.searches[search] > maxSameSearch {
+	if text, ok := searchText(call); ok {
+		g.searches[text]++
+		if g.searches[text] > maxSameSearch {
 			return sameSearchMessage
 		}
 	}
 	return ""
 }
 
-// searchWithoutFiles identifies a code_search by its arguments other than
-// file_patterns.
-func searchWithoutFiles(call llm.ToolCall) (string, bool) {
+// searchText returns the text a code_search looks for.
+func searchText(call llm.ToolCall) (string, bool) {
 	if call.Function.Name != tool.CodeSearch.Name() {
 		return "", false
 	}
-	var args map[string]any
-	if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil {
-		return "", false
+	var args struct {
+		SearchText string `json:"search_text"`
 	}
-	delete(args, "file_patterns")
-	canonical, err := json.Marshal(args)
-	return string(canonical), err == nil
+	err := json.Unmarshal([]byte(call.Function.Arguments), &args)
+	return args.SearchText, err == nil && args.SearchText != ""
 }
 
 func (g *repeatGuard) hasFindings(keys []string) bool {
