@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	maxGroups   = 12 // dependants listed per symbol
-	maxLines    = 6  // line numbers listed per dependant
-	maxEntries  = 5  // routes and workflows listed per symbol
+	maxGroups   = 12  // dependants listed per symbol
+	maxLines    = 6   // line numbers listed per dependant
+	maxEntries  = 5   // routes and workflows listed per symbol
+	maxRoutes   = 100 // routes in one list
 	searchDepth = 12
 )
 
@@ -317,4 +318,25 @@ func (g *Graph) Describe(query string) string {
 		parts = append(parts, g.Impact(s, nil))
 	}
 	return strings.Join(parts, "\n")
+}
+
+// RouteList lists the HTTP routes whose method and path contain filter, one per
+// line with the function that serves them. An empty filter lists them all.
+func (g *Graph) RouteList(filter string) string {
+	filter = strings.ToLower(strings.TrimSpace(filter))
+	var lines []string
+	for _, s := range g.Symbols {
+		for _, r := range s.Routes {
+			if strings.Contains(strings.ToLower(r), filter) {
+				lines = append(lines, fmt.Sprintf("%s: %s (%s:%d)\n", r, s.ID, s.File, s.Line))
+			}
+		}
+	}
+	slices.Sort(lines)
+	hidden := max(len(lines)-maxRoutes, 0)
+	text := strings.Join(lines[:len(lines)-hidden], "")
+	if hidden > 0 {
+		text += fmt.Sprintf("%d more; give a longer part of the path.\n", hidden)
+	}
+	return text
 }

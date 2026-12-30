@@ -458,9 +458,9 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 				continue
 			}
 			cp := r.executeTool(ctx, request.Tools, taskKey, call, rec, thinking)
-			if repeats.remember(call, cp.Content, taskKey) {
+			if warning := repeats.remember(call, cp.Content, taskKey); warning != "" {
 				repeated++
-				cp.Content += "\n" + sameCodeMessage
+				cp.Content += "\n" + warning
 			}
 			if cp.Action == Fail {
 				return false, StopNone, fmt.Errorf("task failed: %s", cp.Content)

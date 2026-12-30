@@ -50,6 +50,7 @@ The MCP server reads the files on disk, so check out the version under review, o
 | `impact_of` | `name` | callers, workflows, routes and tables behind a declaration |
 | `workflow_links` | `name` | both sides of an activity, workflow, signal or query name |
 | `table_users` | `table` | functions that read and write a table |
+| `http_routes` | `path` (optional) | HTTP routes with their handler functions |
 
 ## Limits
 

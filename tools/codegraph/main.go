@@ -24,6 +24,7 @@ const usage = `codegraph shows what depends on Go code, without a model and with
   codegraph impact     [--repo DIR] [--ref REF] NAME...
   codegraph links      [--repo DIR] [--ref REF] NAME...
   codegraph table      [--repo DIR] [--ref REF] TABLE...
+  codegraph routes     [--repo DIR] [--ref REF] [PART OF A PATH...]
   codegraph check      [--repo DIR] [--ref REF]
   codegraph background [--repo DIR] --from REF [--to REF] [--limit BYTES] [--out FILE]
   codegraph serve      [--repo DIR] [--ref REF]
@@ -65,7 +66,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		return background(ctx, *repo, *from, *to, *limit, *outFile, out)
 	case "serve":
 		return serve(ctx, func() (*graph.Graph, error) { return buildAt(ctx, *repo, *ref) })
-	case "stats", "impact", "links", "table", "check":
+	case "stats", "impact", "links", "table", "routes", "check":
 	default:
 		return fmt.Errorf("unknown command %q\n\n%s", args[0], usage)
 	}
@@ -83,8 +84,12 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 			fmt.Fprintf(out, "%s:%d: %s\n", p.File, p.Line, p.Message)
 		}
 	default:
-		answer := map[string]func(*graph.Graph, string) string{"impact": (*graph.Graph).Describe, "links": links, "table": tableUsers}[args[0]]
-		for _, name := range fs.Args() {
+		answer := map[string]func(*graph.Graph, string) string{"impact": (*graph.Graph).Describe, "links": links, "table": tableUsers, "routes": routes}[args[0]]
+		names := fs.Args()
+		if len(names) == 0 && args[0] == "routes" {
+			names = []string{""}
+		}
+		for _, name := range names {
 			fmt.Fprintln(out, answer(g, name))
 		}
 	}
@@ -103,6 +108,13 @@ func tableUsers(g *graph.Graph, name string) string {
 		return text
 	}
 	return fmt.Sprintf("No SQL in this module mentions the table %q.", name)
+}
+
+func routes(g *graph.Graph, filter string) string {
+	if text := g.RouteList(filter); text != "" {
+		return text
+	}
+	return fmt.Sprintf("No HTTP route in this module contains %q.", filter)
 }
 
 // background writes the context file for reviewing from..to.

@@ -17,6 +17,10 @@ type tableInput struct {
 	Table string `json:"table" jsonschema:"table name, with or without its schema"`
 }
 
+type routeInput struct {
+	Path string `json:"path,omitempty" jsonschema:"part of a path or method, such as /policies; empty lists every route"`
+}
+
 // newServer offers the graph over MCP. The graph is built on first use, so the
 // client's start-up does not wait for it.
 func newServer(build func() (*graph.Graph, error)) *mcp.Server {
@@ -37,9 +41,15 @@ func newServer(build func() (*graph.Graph, error)) *mcp.Server {
 			"or who sends and who receives a signal or query. name is the registered name, for example an activity name string.",
 	}, tool(load, func(in nameInput) string { return in.Name }, links))
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "table_users",
-		Description: "Lists the functions that read and write a SQL table.",
+		Name: "table_users",
+		Description: "Lists every function in the repository that reads and writes a SQL table, with file and line. " +
+			"One call replaces the text searches for a table name.",
 	}, tool(load, func(in tableInput) string { return in.Table }, tableUsers))
+	mcp.AddTool(server, &mcp.Tool{
+		Name: "http_routes",
+		Description: "Lists the HTTP routes the module registers, each with its handler function, file and line. " +
+			"Use it instead of a text search for GET, POST, PUT or DELETE registrations, for example to check for duplicate paths.",
+	}, tool(load, func(in routeInput) string { return in.Path }, routes))
 	return server
 }
 

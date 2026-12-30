@@ -2019,14 +2019,18 @@ func (a *Agent) logExclusions(decisions []fileDecision) {
 	staticSkipped := 0
 	for _, dec := range decisions {
 		// Listed exhaustively rather than defaulted, so a reason added later
-		// cannot silently inherit the path/extension wording.
+		// cannot silently inherit another one's wording.
 		switch dec.Reason {
 		case ExcludeBinary:
 			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — binary file\n", effectivePath(dec.Diff))
 		case ExcludeSecret:
 			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — matches a built-in secret path\n", effectivePath(dec.Diff))
-		case ExcludeUserRule, ExcludeExtension, ExcludeDefaultPath:
-			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — filtered by path/extension rules\n", effectivePath(dec.Diff))
+		case ExcludeUserRule:
+			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — excluded by the rule file\n", effectivePath(dec.Diff))
+		case ExcludeDefaultPath:
+			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — built-in path filter\n", effectivePath(dec.Diff))
+		case ExcludeExtension:
+			fmt.Fprintf(stdout.Writer(), "[ocr] Skipping %s — unsupported file type\n", effectivePath(dec.Diff))
 		default:
 			continue
 		}

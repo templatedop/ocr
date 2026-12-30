@@ -34,9 +34,13 @@ Run its tests with `go test ./...` in `source`.
 | 21 | A finding sent as one object instead of a list was lost | It is accepted |
 | 22 | The log left out search texts of more than 50 characters | It shows the first 50 |
 | 23 | A finding that ends with "No issue here" was reported | It is removed (scan), like those of change 17 |
+| 24 | The model could search for one text again and again with a different file list each time | After five such searches it gets a warning with each further result, and three such rounds end the review of that group |
+| 25 | The log left out file lists of more than 50 characters, so different searches looked the same | It shows the first 50 |
+| 26 | `ocr review` logged every skipped file as "filtered by path/extension rules" | It gives the real reason, as the scan does |
 
 Changes 13 to 17 come from the first scan with Qwen, 18 to 22 from the second and third.
 With 18 to 22, a scan with Qwen finished all 105 files for the first time. 23 comes from that scan.
+24 to 26 come from the first `ocr review` with the codegraph MCP server and have not run with Qwen yet.
 
 `scan-background.txt` can be passed as `--background "$(cat scan-background.txt)"`. The one Qwen scan with an earlier,
 longer version of it finished fewer files and used more tokens than the one without it, so leave it out for now.

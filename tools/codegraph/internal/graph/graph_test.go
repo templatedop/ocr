@@ -348,3 +348,16 @@ func TestLinksAndTableUsers(t *testing.T) {
 		t.Errorf("table users:\n%s", got)
 	}
 }
+
+func TestRouteList(t *testing.T) {
+	g := index(t, nil)
+	want := "POST /orders: handler.H.Create (handler/h.go:"
+	for _, filter := range []string{"", "/ORDERS", "post"} {
+		if got := g.RouteList(filter); !strings.Contains(got, want) {
+			t.Errorf("RouteList(%q) = %q, want %q", filter, got, want)
+		}
+	}
+	if got := g.RouteList("/nope"); got != "" {
+		t.Errorf("RouteList(/nope) = %q, want nothing", got)
+	}
+}

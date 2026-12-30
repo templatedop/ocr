@@ -126,6 +126,18 @@ func PrintToolCallError(toolName string, err error) {
 	fmt.Fprintf(stdout.ErrorWriter(), "[ocr]   ✘ %s failed: %v\n", toolName, err)
 }
 
+// isText reports whether v is a string or a list of strings.
+func isText(v any) bool {
+	if list, ok := v.([]any); ok {
+		return !slices.ContainsFunc(list, func(item any) bool {
+			_, ok := item.(string)
+			return !ok
+		})
+	}
+	_, ok := v.(string)
+	return ok
+}
+
 // summarizeArgs extracts a concise key=value summary from tool arguments for console display.
 // It picks the most human-readable fields depending on the argument keys.
 func summarizeArgs(args map[string]any) string {
@@ -139,8 +151,9 @@ func summarizeArgs(args map[string]any) string {
 		case "search", "query", "pattern":
 			return strconv.Quote(s)
 		default:
-			// Leaving a long search text out made the call look as if it had none.
-			if _, isText := v.(string); isText && len(s) > 50 {
+			// Leaving a long search text or file list out made different calls look
+			// the same.
+			if isText(v) && len(s) > 50 {
 				s = strings.Join(strings.Fields(s), " ")
 				if runes := []rune(s); len(runes) > 50 {
 					s = string(runes[:50]) + "…"

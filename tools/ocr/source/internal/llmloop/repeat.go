@@ -18,6 +18,10 @@ import (
 // model already made, or findings it already submitted, before the conversation goes to its final round.
 const maxRepeatRounds = 3
 
+// maxSameSearch is how often one text may be searched for with different file
+// filters before a further search counts as a repeat.
+const maxSameSearch = 5
+
 const repeatMessage = "You already made this exact call and its result is still in this conversation. " +
 	"The code has not changed, so the answer is the same. Do not repeat it. " +
 	"Look up something else, submit a finding, or call task_done."
@@ -35,6 +39,9 @@ const findingKnownMessage = "This finding is already recorded. Do not submit it 
 const sameCodeMessage = "You already submitted a finding for the same code. " +
 	"Do not reword or correct findings that are recorded. If you have no different finding, call task_done."
 
+const sameSearchMessage = "You keep searching for the same text with different file_patterns. " +
+	"If you have enough to decide, submit your findings and call task_done. Otherwise search for something more specific."
+
 const finishMessage = "Your findings so far are recorded. Submit any that are missing, then call task_done. No other tool is available."
 
 // repeatGuard recognises calls that bring one conversation no further: lookups
@@ -43,6 +50,7 @@ const finishMessage = "Your findings so far are recorded. Submit any that are mi
 type repeatGuard struct {
 	resultID map[string]string // lookup signature to the ID of the call that answered it
 	reads    []readLines
+	searches map[string]int  // searches run, by everything but their file filter
 	findings map[string]bool // submitted findings, by content and by the code they are about
 }
 
@@ -55,7 +63,7 @@ type readLines struct {
 }
 
 func newRepeatGuard() *repeatGuard {
-	return &repeatGuard{resultID: map[string]string{}, findings: map[string]bool{}}
+	return &repeatGuard{resultID: map[string]string{}, searches: map[string]int{}, findings: map[string]bool{}}
 }
 
 // answer returns what to tell the model in place of running call, and whether
@@ -82,12 +90,13 @@ func (g *repeatGuard) answer(call llm.ToolCall, messages []llm.Message, taskKey 
 	return linesKnownMessage, g.linesKnown(call, present)
 }
 
-// remember records an executed call. It reports whether the call submitted only
-// findings about code that already has one: these are kept, since they may
-// differ, but a model that does nothing else is going round in circles.
-func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) bool {
+// remember records an executed call. It returns a warning for the model if the
+// call was new but brought it hardly further: findings only about code that
+// already has one, or one more search for the same text in other files. The
+// result stands, but a model that does nothing else is going round in circles.
+func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) string {
 	if result == "" || strings.HasPrefix(result, "Error") {
-		return false
+		return ""
 	}
 	if call.Function.Name == tool.CodeComment.Name() {
 		contents, places := findingKeys(call, taskKey)
@@ -95,11 +104,14 @@ func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) bool {
 		for _, key := range append(contents, places...) {
 			g.findings[key] = true
 		}
-		return sameCode
+		if sameCode {
+			return sameCodeMessage
+		}
+		return ""
 	}
 	signature, ok := lookupSignature(call)
 	if !ok {
-		return false
+		return ""
 	}
 	g.resultID[signature] = call.ID
 	if source, _, _, ok := readRequest(call); ok {
@@ -108,7 +120,28 @@ func (g *repeatGuard) remember(call llm.ToolCall, result, taskKey string) bool {
 			g.reads = append(g.reads, lines)
 		}
 	}
-	return false
+	if search, ok := searchWithoutFiles(call); ok {
+		g.searches[search]++
+		if g.searches[search] > maxSameSearch {
+			return sameSearchMessage
+		}
+	}
+	return ""
+}
+
+// searchWithoutFiles identifies a code_search by its arguments other than
+// file_patterns.
+func searchWithoutFiles(call llm.ToolCall) (string, bool) {
+	if call.Function.Name != tool.CodeSearch.Name() {
+		return "", false
+	}
+	var args map[string]any
+	if err := json.Unmarshal([]byte(call.Function.Arguments), &args); err != nil {
+		return "", false
+	}
+	delete(args, "file_patterns")
+	canonical, err := json.Marshal(args)
+	return string(canonical), err == nil
 }
 
 func (g *repeatGuard) hasFindings(keys []string) bool {

@@ -69,6 +69,7 @@ func TestCommands(t *testing.T) {
 		{[]string{"links", "--repo", dir, "nope"}, "No activity"},
 		{[]string{"table", "--repo", dir, "nope"}, "No SQL"},
 		{[]string{"check", "--repo", dir}, ""},
+		{[]string{"routes", "--repo", dir}, "No HTTP route"},
 		{[]string{"help"}, "codegraph shows"},
 	} {
 		var out bytes.Buffer
@@ -100,7 +101,7 @@ func TestServer(t *testing.T) {
 	defer session.Close()
 
 	tools, err := session.ListTools(t.Context(), nil)
-	if err != nil || len(tools.Tools) != 3 {
+	if err != nil || len(tools.Tools) != 4 {
 		t.Fatalf("tools = %v, err = %v", tools, err)
 	}
 	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "impact_of", Arguments: map[string]any{"name": "Rate"}})

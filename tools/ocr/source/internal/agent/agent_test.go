@@ -376,6 +376,22 @@ func TestLogExclusions_SecretPath(t *testing.T) {
 	}
 }
 
+func TestLogExclusions_RuleFile(t *testing.T) {
+	var buf bytes.Buffer
+	restore := stdout.Swap(&buf)
+	New(Args{}).logExclusions([]fileDecision{
+		{Diff: model.Diff{NewPath: "domain.go"}, Reason: ExcludeUserRule},
+		{Diff: model.Diff{NewPath: "a_test.go"}, Reason: ExcludeDefaultPath},
+		{Diff: model.Diff{NewPath: "a.xyz"}, Reason: ExcludeExtension},
+	})
+	restore()
+	for _, want := range []string{"domain.go — excluded by the rule file", "a_test.go — built-in path filter", "a.xyz — unsupported file type"} {
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("log = %q, want %q", buf.String(), want)
+		}
+	}
+}
+
 func TestExtFromPath(t *testing.T) {
 	a := New(Args{})
 

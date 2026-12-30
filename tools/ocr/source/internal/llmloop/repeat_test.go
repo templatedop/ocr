@@ -285,3 +285,27 @@ func isRepeat(guard *repeatGuard, call llm.ToolCall, messages []llm.Message) boo
 	_, repeat := guard.answer(call, messages, "a.go")
 	return repeat
 }
+
+func TestRun_SameSearchOverChangingFilesEndsTheReview(t *testing.T) {
+	client := &limitClient{}
+	for i := range 40 {
+		client.replies = append(client.replies, callReply(fmt.Sprint("s", i), "code_search",
+			fmt.Sprintf(`{"search_text":"GET","file_patterns":[":(exclude)f%d.go"]}`, i)))
+	}
+	client.replies[12] = callReply("done", "task_done", `{}`)
+	searches := 0
+	runner := searchRunner(t, client, &searches)
+	result, err := runner.Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
+	if err != nil || result.StopReason != StopRepeating {
+		t.Fatalf("result = %+v, err = %v, want repeated_calls", result, err)
+	}
+	if searches != 8 {
+		t.Errorf("searches = %d, want 8: five over different files, then three rounds with a warning", searches)
+	}
+	if got := lastText(client.requests[5]); strings.Contains(got, "different file_patterns") {
+		t.Errorf("the fifth search was already refused: %q", got)
+	}
+	if got := lastText(client.requests[6]); !strings.HasPrefix(got, "result 6") || !strings.Contains(got, "different file_patterns") {
+		t.Errorf("answer to the sixth search = %q, want its result and a warning", got)
+	}
+}
