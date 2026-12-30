@@ -754,7 +754,11 @@ func buildToolRegistryWithCodeAccess(collector *tool.CommentCollector, fr *tool.
 	search.Access = access
 	reg.Register(reader)
 	reg.Register(finder)
-	reg.Register(tool.NewFileReadDiff(tool.DiffMap{}))
+	diffs := tool.NewFileReadDiff(tool.DiffMap{})
+	if fr != nil {
+		diffs.Filter = fr.Filter
+	}
+	reg.Register(diffs)
 	reg.Register(search)
 	reg.Register(&tool.CodeCommentProvider{Collector: collector})
 	return reg

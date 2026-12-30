@@ -79,6 +79,15 @@ func (p *CodeSearchProvider) execute(ctx context.Context, args map[string]any) (
 		return message, nil
 	}
 
+	pathspec = append(pathspec, p.FileReader.Filter.HidePathspecs()...)
+	result, err := p.search(ctx, searchText, caseSensitive, usePerlRegexp, pathspec)
+	if note := hiddenNote(p.FileReader.Filter); err == nil && note != "" && strings.HasPrefix(result, "No matches found") {
+		result += "\n" + note
+	}
+	return result, err
+}
+
+func (p *CodeSearchProvider) search(ctx context.Context, searchText string, caseSensitive, usePerlRegexp bool, pathspec []string) (string, error) {
 	result, err := p.gitGrep(ctx, searchText, caseSensitive, usePerlRegexp, pathspec)
 	if err != nil || !usePerlRegexp || result != CodeSearchNoMatches(true) {
 		return result, err

@@ -38,6 +38,7 @@ func (setup *reviewCodeTools) captureWorkspace(ctx context.Context, cc *commonCo
 	current := tool.RevisionReader(cc.RepoDir, snapshot.Head, snapshot.Runner)
 	current.Omitted = snapshot.Omitted
 	previous := tool.RevisionReader(cc.RepoDir, snapshot.Base.ResolvedBase, snapshot.Runner)
+	current.Filter, previous.Filter = cc.FileFilter, cc.FileFilter
 	access, err := tool.NewComparisonCodeAccess(current, previous)
 	if err != nil {
 		return errors.Join(err, snapshot.Close())
@@ -72,7 +73,7 @@ func prepareReviewCodeTools(ctx context.Context, cc *commonContext, opts reviewO
 	if resolution.ResolvedHead == "" {
 		return nil, fmt.Errorf("comparison code access requires resolved comparison endpoints")
 	}
-	reader := &tool.FileReader{RepoDir: cc.RepoDir, Mode: mode, Ref: fileReadRef(mode, opts, resolution), Runner: cc.GitRunner}
+	reader := &tool.FileReader{RepoDir: cc.RepoDir, Mode: mode, Ref: fileReadRef(mode, opts, resolution), Runner: cc.GitRunner, Filter: cc.FileFilter}
 	setup.reader = reader
 	previous := *reader
 	previous.Mode = tool.ModeCommit

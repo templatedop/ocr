@@ -206,6 +206,7 @@ func executeScanContext(ctx context.Context, opts scanOptions) (retErr error) {
 		RepoDir: cc.RepoDir,
 		Mode:    tool.ModeWorkspace,
 		Runner:  cc.GitRunner,
+		Filter:  cc.FileFilter,
 	}
 	tools := buildToolRegistry(rt.Collector, fileReader)
 

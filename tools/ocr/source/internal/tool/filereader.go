@@ -11,11 +11,13 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
 
+	"github.com/alibaba/open-code-review/internal/config/rules"
 	"github.com/alibaba/open-code-review/internal/gitcmd"
 	"github.com/alibaba/open-code-review/internal/model"
 	"github.com/alibaba/open-code-review/internal/pathutil"
@@ -67,6 +69,21 @@ type FileReader struct {
 	Ref     string
 	Runner  *gitcmd.Runner
 	Omitted model.SnapshotOmissions
+	// Filter names the files that the tools must keep from the model.
+	Filter *rules.FileFilter
+}
+
+func hidden(filter *rules.FileFilter, name string) bool {
+	return filter.IsHidden(path.Clean(strings.ReplaceAll(name, "\\", "/")))
+}
+
+// hiddenNote tells the model why it cannot see some files, so that it does not
+// look for another way in. It is empty when nothing is hidden.
+func hiddenNote(filter *rules.FileFilter) string {
+	if filter == nil || len(filter.Hide) == 0 {
+		return ""
+	}
+	return "The rule file hides these files from you, so do not look for them: " + strings.Join(filter.Hide, ", ")
 }
 
 type FileReadPathError struct {

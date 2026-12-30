@@ -1132,6 +1132,9 @@ func (a *Agent) ruleConfigSHA256() string {
 		for _, exc := range f.Exclude {
 			fields = append(fields, "exclude", exc)
 		}
+		for _, hidden := range f.Hide {
+			fields = append(fields, "hide", hidden)
+		}
 	}
 	return hashFields(fields...)
 }

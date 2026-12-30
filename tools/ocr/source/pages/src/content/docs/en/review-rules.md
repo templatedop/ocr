@@ -46,7 +46,7 @@ is always _some_ rule resolved.
 }
 ```
 
-Three independent fields:
+Four independent fields:
 
 - `include` — optional. Glob patterns that _bypass_ built-in default
   exclude patterns (test-file exclusions — see below) **and the
@@ -55,6 +55,8 @@ Three independent fields:
   `default_path` checks and may still be reviewed.
 - `exclude` — optional. Glob patterns for files OCR must _not_ review.
   Highest precedence among user-configured filters.
+- `hide` — optional. Glob patterns for files the model must not search or
+  read while it reviews other files. `exclude` alone does not stop that.
 - `rules` — array of `{path, rule}` entries, evaluated **in declaration
   order**. The first `path` whose glob matches the file determines the
   prompt OCR sends to the model for that file.

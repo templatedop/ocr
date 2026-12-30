@@ -2425,3 +2425,24 @@ func TestBuildFileFilter_WarnsOnlySelectedLayer(t *testing.T) {
 		t.Errorf("inert layer should not be warned, got %q", buf.String())
 	}
 }
+
+func TestNewResolver_Hide(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	path := filepath.Join(t.TempDir(), "rule.json")
+	if err := os.WriteFile(path, []byte(`{"hide": ["Docs/**"]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, filter, err := NewResolver(t.TempDir(), path, ResolverOptions{})
+	if err != nil || filter == nil {
+		t.Fatalf("filter = %v, err = %v", filter, err)
+	}
+	if !filter.IsHidden("docs/a/b.json") || filter.IsHidden("app/docs.go") {
+		t.Errorf("hide = %v, want everything below docs and nothing else", filter.Hide)
+	}
+	if filter.IsUserExcluded("docs/a.json") {
+		t.Error("hide must not change which files are reviewed")
+	}
+	if (*FileFilter)(nil).IsHidden("docs/a.json") {
+		t.Error("no filter must hide nothing")
+	}
+}

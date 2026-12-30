@@ -7,9 +7,11 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/alibaba/open-code-review/internal/config/rules"
 	"github.com/alibaba/open-code-review/internal/model"
 )
 
@@ -52,6 +54,7 @@ func (d DiffMap) Paths() []string {
 type FileReadDiffProvider struct {
 	diffMap DiffMap
 	Omitted model.SnapshotOmissions
+	Filter  *rules.FileFilter
 }
 
 func NewFileReadDiff(dm DiffMap) *FileReadDiffProvider {
@@ -80,6 +83,10 @@ func (p *FileReadDiffProvider) Execute(_ context.Context, args map[string]any) (
 		}
 		if err := p.Omitted.ReadError(path); err != nil {
 			fmt.Fprintf(&sb, "Error: %s\n", err)
+			continue
+		}
+		if hidden(p.Filter, path) {
+			fmt.Fprintf(&sb, "%s: %s\n", path, hiddenNote(p.Filter))
 			continue
 		}
 		if d, exists := p.diffMap.Get(path); exists {
@@ -121,7 +128,7 @@ func (p *FileReadDiffProvider) notFoundMessage(missing []string) string {
 	sb.WriteString(strings.Join(missing, ", "))
 	sb.WriteString("\n")
 
-	available := p.diffMap.Paths()
+	available := slices.DeleteFunc(p.diffMap.Paths(), p.Filter.IsHidden)
 	if len(available) == 0 {
 		// Nothing to point at. State only what the snapshot says and leave the
 		// mode out of it: the message cannot tell why the snapshot is empty.

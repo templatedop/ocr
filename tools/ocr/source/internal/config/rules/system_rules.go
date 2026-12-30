@@ -219,6 +219,8 @@ type ProjectRule struct {
 	Rules   []ProjectRuleEntry `json:"rules"`
 	Include []string           `json:"include,omitempty"`
 	Exclude []string           `json:"exclude,omitempty"`
+	// Hide lists files that the model may not search or read.
+	Hide []string `json:"hide,omitempty"`
 }
 
 // FileFilter holds the merged user-configured include/exclude glob patterns
@@ -226,6 +228,39 @@ type ProjectRule struct {
 type FileFilter struct {
 	Include []string
 	Exclude []string
+	Hide    []string
+}
+
+// IsHidden reports whether the model may not search or read path, which is
+// relative to the repository. It does not affect which files are reviewed.
+func (f *FileFilter) IsHidden(path string) bool {
+	return f != nil && matchesAny(f.Hide, path)
+}
+
+// HidePathspecs returns git pathspecs that leave the hidden files out.
+func (f *FileFilter) HidePathspecs() []string {
+	if f == nil {
+		return nil
+	}
+	var specs []string
+	for _, pattern := range f.Hide {
+		for _, p := range expandBraces(pattern) {
+			specs = append(specs, ":(exclude,glob,icase)"+p)
+		}
+	}
+	return specs
+}
+
+func matchesAny(patterns []string, path string) bool {
+	lowerPath := strings.ToLower(path)
+	for _, pattern := range patterns {
+		for _, p := range expandBraces(pattern) {
+			if matched, _ := doublestar.Match(strings.ToLower(p), lowerPath); matched {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // HasInclude reports whether any include patterns are configured.
@@ -236,35 +271,14 @@ func (f *FileFilter) HasInclude() bool {
 // IsUserExcluded reports whether the given path matches any user exclude pattern.
 // The check is case-insensitive: both path and pattern are lowercased.
 func (f *FileFilter) IsUserExcluded(path string) bool {
-	lowerPath := strings.ToLower(path)
-	for _, pattern := range f.Exclude {
-		expanded := expandBraces(pattern)
-		for _, p := range expanded {
-			if matched, _ := doublestar.Match(strings.ToLower(p), lowerPath); matched {
-				return true
-			}
-		}
-	}
-	return false
+	return matchesAny(f.Exclude, path)
 }
 
 // IsUserIncluded reports whether the given path matches any user include pattern.
 // The check is case-insensitive: both path and pattern are lowercased.
 // Returns false when Include is empty (no user include restriction defined).
 func (f *FileFilter) IsUserIncluded(path string) bool {
-	if !f.HasInclude() {
-		return false
-	}
-	lowerPath := strings.ToLower(path)
-	for _, pattern := range f.Include {
-		expanded := expandBraces(pattern)
-		for _, p := range expanded {
-			if matched, _ := doublestar.Match(strings.ToLower(p), lowerPath); matched {
-				return true
-			}
-		}
-	}
-	return false
+	return matchesAny(f.Include, path)
 }
 
 // composedResolver implements Resolver with layered priority.
@@ -363,17 +377,21 @@ func buildFileFilterFor(w io.Writer, goos string, layers ...*ProjectRule) *FileF
 		if pr == nil {
 			continue
 		}
-		if len(pr.Include) == 0 && len(pr.Exclude) == 0 {
+		if len(pr.Include) == 0 && len(pr.Exclude) == 0 && len(pr.Hide) == 0 {
 			continue
 		}
 		pathutil.WarnPatternBackslashes(w, goos, `rule.json "include"`, pr.Include)
 		pathutil.WarnPatternBackslashes(w, goos, `rule.json "exclude"`, pr.Exclude)
+		pathutil.WarnPatternBackslashes(w, goos, `rule.json "hide"`, pr.Hide)
 		f := &FileFilter{}
 		for _, p := range pr.Include {
 			f.Include = append(f.Include, strings.ToLower(p))
 		}
 		for _, p := range pr.Exclude {
 			f.Exclude = append(f.Exclude, strings.ToLower(p))
+		}
+		for _, p := range pr.Hide {
+			f.Hide = append(f.Hide, strings.ToLower(p))
 		}
 		return f
 	}

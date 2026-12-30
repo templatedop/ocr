@@ -73,6 +73,9 @@ func (p *FileReadProvider) execute(ctx context.Context, args map[string]any) (st
 	if filePath == "" {
 		return "Error: file_path is required", nil
 	}
+	if hidden(p.FileReader.Filter, filePath) {
+		return hiddenNote(p.FileReader.Filter), nil
+	}
 
 	startLine, err := ParseFileReadLine("start_line", args["start_line"])
 	if err != nil {

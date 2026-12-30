@@ -50,7 +50,9 @@ func (p *FileFindProvider) execute(ctx context.Context, args map[string]any) (st
 		return "", err
 	}
 
-	matched, err := MatchFileNames(ctx, files, queryName, caseSensitive, fileFindMaxCount, nil)
+	matched, err := MatchFileNames(ctx, files, queryName, caseSensitive, fileFindMaxCount, func(name string) bool {
+		return !p.FileReader.Filter.IsHidden(name)
+	})
 	if err != nil {
 		return "", err
 	}
