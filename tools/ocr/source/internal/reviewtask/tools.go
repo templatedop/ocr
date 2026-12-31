@@ -115,6 +115,7 @@ func (r *Runner) executeToolCall(ctx context.Context, taskKey string, call llm.T
 		resolveAndCollect := func(rctx context.Context) {
 			for i := range comments {
 				cm := &comments[i]
+				cm.Group = taskKey
 				var d *model.Diff
 				if r.deps.DiffLookup != nil {
 					d = r.deps.DiffLookup(cm.Path)

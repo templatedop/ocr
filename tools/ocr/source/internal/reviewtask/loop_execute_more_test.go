@@ -323,6 +323,9 @@ func TestExecuteToolCall_CodeCommentDiffResolved(t *testing.T) {
 	if comments[0].StartLine != 2 {
 		t.Errorf("comment StartLine = %d, want 2 (resolved from file content)", comments[0].StartLine)
 	}
+	if comments[0].Group != "resolved.go" {
+		t.Errorf("comment Group = %q, want the task that submitted it", comments[0].Group)
+	}
 }
 
 // TestExecuteToolCall_CodeCommentThinkingBackfill covers the thinking backfill:

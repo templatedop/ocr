@@ -267,6 +267,9 @@ func (p *CodeSearchProvider) gitGrep(ctx context.Context, searchText string, cas
 			if errStr == "" && exitCode == 1 {
 				return CodeSearchNoMatches(usePerlRegexp), nil
 			}
+			if exitCode == 1 && strings.Contains(errStr, "could not open directory") {
+				return CodeSearchNoMatches(usePerlRegexp) + "\n" + strings.TrimSpace(errStr), nil
+			}
 			trimmedErr := trimGitUsage(errStr, exitCode)
 			if trimmedErr == "" {
 				return "", fmt.Errorf("git grep failed: %w", err)

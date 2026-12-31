@@ -18,6 +18,8 @@ type LlmComment struct {
 	// Severity indicates the importance of the finding. One of:
 	// critical, high, medium, low.
 	Severity string `json:"severity,omitempty"`
+	// Group is the review task that submitted the finding. It is not saved.
+	Group string `json:"-"`
 }
 
 // CodeReviewResult holds raw LLM-generated review suggestion for a code segment.

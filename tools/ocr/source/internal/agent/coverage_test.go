@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -1140,5 +1141,36 @@ func TestExecuteGroupReviewFilter_DropsWithdrawnFindings(t *testing.T) {
 	got := collector.Comments()
 	if len(got) != 2 || got[1].Content != "The error is lost." {
 		t.Errorf("comments = %+v, want the earlier one and the lost error", got)
+	}
+}
+
+func TestDropRepeatedByOtherGroups(t *testing.T) {
+	const own, other = "h.go,r.go", "a.go"
+	comments := []model.LlmComment{
+		{Path: "h.go", Category: "bug", StartLine: 1350, EndLine: 1359, Group: own, Content: "error becomes success"},
+		{Path: "h.go", Category: "bug", StartLine: 1298, EndLine: 1298, Group: own, Content: "first function"},
+		{Path: "h.go", Category: "bug", StartLine: 1298, EndLine: 1298, Group: own, Content: "second function"},
+		{Path: "h.go", Category: "bug", StartLine: 1353, EndLine: 1358, Group: other, Content: "repeated"},
+		{Path: "h.go", Category: "security", StartLine: 1353, EndLine: 1358, Group: other, Content: "other problem"},
+		{Path: "h.go", Category: "bug", StartLine: 1360, EndLine: 1361, Group: other, Content: "other lines"},
+		{Path: "h.go", Category: "bug", Group: other, Content: "no lines"},
+		{Path: "a.go", Category: "bug", StartLine: 1, EndLine: 2, Group: other, Content: "own file"},
+	}
+	groups := []FileGroup{
+		{Diffs: []model.Diff{{NewPath: "h.go"}, {NewPath: "r.go"}}},
+		{Diffs: []model.Diff{{NewPath: "a.go"}}},
+	}
+	collector := tool.NewCommentCollector()
+	for _, cm := range comments {
+		collector.Add(cm)
+	}
+	New(Args{CommentCollector: collector}).dropRepeatedByOtherGroups(groups)
+	var got []string
+	for _, cm := range collector.Comments() {
+		got = append(got, cm.Content)
+	}
+	want := []string{"error becomes success", "first function", "second function", "other problem", "other lines", "no lines", "own file"}
+	if !slices.Equal(got, want) {
+		t.Errorf("comments = %q, want %q", got, want)
 	}
 }

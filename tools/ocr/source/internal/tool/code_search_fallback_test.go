@@ -4,6 +4,8 @@
 package tool
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -50,5 +52,18 @@ func TestCodeSearch_BareParenthesesAreTakenLiterally(t *testing.T) {
 	}
 	if got, err := provider.Execute(t.Context(), map[string]any{"search_text": `Pay[`, "use_perl_regexp": true}); err == nil {
 		t.Errorf("got %q, want the regex error", got)
+	}
+}
+
+func TestCodeSearch_MissingFolderIsNoMatch(t *testing.T) {
+	dir := setupTestRepo(t)
+	if err := os.Mkdir(filepath.Join(dir, "workflow"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, dir, "workflow/a.go", "package workflow\n")
+	provider := NewCodeSearch(&FileReader{RepoDir: dir, Mode: ModeWorkspace})
+	got, err := provider.Execute(t.Context(), map[string]any{"search_text": "TaskQueue", "file_patterns": []any{"workflow/missing/"}})
+	if err != nil || !strings.HasPrefix(got, "No matches found") || !strings.Contains(got, "could not open directory 'workflow/missing/'") {
+		t.Errorf("got %q, %v; want no matches and the missing folder", got, err)
 	}
 }

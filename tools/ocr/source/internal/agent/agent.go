@@ -873,6 +873,7 @@ dispatchLoop:
 	if a.args.CommentWorkerPool != nil {
 		a.args.CommentWorkerPool.Await()
 	}
+	a.dropRepeatedByOtherGroups(groups)
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		a.recordContextFailure(ctxErr)
 		return a.args.CommentCollector.Comments(), ctxErr
@@ -1887,6 +1888,38 @@ func (a *Agent) executeGroupPlanPhase(ctx context.Context, g FileGroup, concaten
 	a.runner.RecordUsage(resp.Usage)
 	fmt.Fprintf(stdout.Writer(), "[ocr] Plan completed for group %q\n", gk)
 	return resp.Content(), nil
+}
+
+// dropRepeatedByOtherGroups removes findings about a file that another group
+// reviews, if that group reported the same kind of problem in the same lines.
+// Two findings of one group stay: identical code in two places resolves to the
+// same lines, so they can be different problems.
+func (a *Agent) dropRepeatedByOtherGroups(groups []FileGroup) {
+	if a.args.CommentCollector == nil {
+		return
+	}
+	for _, g := range groups {
+		groupKey := fileGroupKey(g.Diffs)
+		for _, d := range g.Diffs {
+			comments := a.args.CommentCollector.CommentsForPath(d.NewPath)
+			repeated := map[int]struct{}{}
+			for i, cm := range comments {
+				if cm.Group == "" || cm.Group == groupKey || cm.StartLine <= 0 {
+					continue
+				}
+				if slices.ContainsFunc(comments, func(own model.LlmComment) bool {
+					return own.Group == groupKey && own.Category == cm.Category &&
+						own.StartLine <= cm.EndLine && cm.StartLine <= own.EndLine
+				}) {
+					repeated[i] = struct{}{}
+				}
+			}
+			if len(repeated) > 0 {
+				a.args.CommentCollector.RemoveByPathAndIndices(d.NewPath, repeated)
+				fmt.Fprintf(stdout.Writer(), "[ocr] Removed %d finding(s) in %s that another group repeated\n", len(repeated), d.NewPath)
+			}
+		}
+	}
 }
 
 // dropWithdrawn removes the comments of this round whose own text takes them back.
