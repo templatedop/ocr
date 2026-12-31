@@ -40,6 +40,7 @@ Run its tests with `go test ./...` in `source`.
 | 27 | `exclude` in `rule.json` keeps files out of the review, but the model could still search and read them | `"hide": ["docs/**"]` in `rule.json` blocks that too. It does not change which files are reviewed |
 | 28 | `ocr review` reported findings whose own text ends with "this is not a finding" or "let me withdraw this" | They are removed, as in a scan (changes 17 and 23) |
 | 29 | A regex with an open bracket, such as `AuthorizePayment(sctx`, failed with an error | OCR searches again with the brackets taken literally, also when a valid regex matches nothing (extends change 14) |
+| 30 | Qwen alternated between a search it kept repeating and one it changed slightly, up to the 100-round limit | Eight repeating rounds among the last 16 also end the lookups, and the model is asked for its findings (extends changes 13 and 24) |
 
 Changes 13 to 17 come from the first scan with Qwen, 18 to 22 from the second and third.
 With 18 to 22, a scan with Qwen finished all 105 files for the first time. 23 comes from that scan.

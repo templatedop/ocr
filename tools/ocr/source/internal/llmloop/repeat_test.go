@@ -328,3 +328,35 @@ func TestRun_SameSearchWithChangingOptionsEndsTheReview(t *testing.T) {
 		t.Errorf("searches = %d, want 8", searches)
 	}
 }
+
+// Qwen alternated for 80 rounds between a search it kept repeating and one it
+// changed a little each time, so three repeats in a row never came.
+func TestRun_RepeatsBetweenNewCallsEndTheReview(t *testing.T) {
+	client := &limitClient{}
+	for i := range 40 {
+		args := `{"search_text":"pmtgwRepo"}`
+		if i%2 == 0 {
+			args = fmt.Sprintf(`{"search_text":"func applySummary%d"}`, i)
+		}
+		client.replies = append(client.replies, callReply(fmt.Sprint("s", i), "code_search", args))
+	}
+	client.replies[18] = callReply("done", "task_done", `{}`)
+	searches := 0
+	runner := searchRunner(t, client, &searches)
+	result, err := runner.Run(t.Context(), []llm.Message{llm.NewTextMessage("user", "review")}, "a.go")
+	if err != nil || !result.Completed || result.StopReason != StopRepeating {
+		t.Fatalf("result = %+v, err = %v, want completed after repeated_calls", result, err)
+	}
+	if got := len(client.requests); got != 19 {
+		t.Errorf("requests = %d, want 19: eight repeats in the last 16 rounds, then the final round", got)
+	}
+}
+
+func TestRepeatRounds_OccasionalRepeatsDoNotEndTheReview(t *testing.T) {
+	var rounds repeatRounds
+	for i := range 100 {
+		if rounds.add(i%3 == 0) {
+			t.Fatalf("stopped in round %d although two of three rounds were new", i)
+		}
+	}
+}

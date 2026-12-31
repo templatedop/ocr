@@ -326,7 +326,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 	const maxConsecutiveEmptyRounds = 3
 	consecutiveEmptyRounds := 0
 	repeats := newRepeatGuard()
-	repeatRounds := 0
+	var rounds repeatRounds
 	outputLimit := r.task.MaxCompletionTokens
 	sessionID := uuid.NewString()
 
@@ -506,12 +506,7 @@ func (r *Runner) runMainTask(ctx context.Context, messages []llm.Message, taskKe
 			stop = nextStop
 			break
 		}
-		if repeated == len(calls) {
-			repeatRounds++
-		} else {
-			repeatRounds = 0
-		}
-		if repeatRounds >= maxRepeatRounds {
+		if rounds.add(repeated == len(calls)) {
 			stop = StopRepeating
 			break
 		}

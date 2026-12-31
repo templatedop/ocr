@@ -6,6 +6,7 @@ package llmloop
 import (
 	"encoding/json"
 	"fmt"
+	"math/bits"
 	"regexp"
 	"strconv"
 	"strings"
@@ -17,6 +18,10 @@ import (
 // maxRepeatRounds is how many rounds in a row may consist only of lookups the
 // model already made, or findings it already submitted, before the conversation goes to its final round.
 const maxRepeatRounds = 3
+
+// A model can also alternate between repeats and calls it changes a little each
+// time. Then this many repeating rounds among the last 16 end the lookups.
+const maxRecentRepeats = 8
 
 // maxSameSearch is how often one text may be searched for with different file
 // filters or options before a further search counts as a repeat.
@@ -43,6 +48,20 @@ const sameSearchMessage = "You keep searching for the same text with different f
 	"If you have enough to decide, submit your findings and call task_done. Otherwise search for something more specific."
 
 const finishMessage = "Your findings so far are recorded. Submit any that are missing, then call task_done. No other tool is available."
+
+// repeatRounds tracks which of the recent rounds brought nothing new, the
+// latest round in the lowest bit.
+type repeatRounds uint16
+
+// add records a round and reports whether the model is going round in circles.
+func (r *repeatRounds) add(repeated bool) bool {
+	*r <<= 1
+	if repeated {
+		*r |= 1
+	}
+	const inARow = 1<<maxRepeatRounds - 1
+	return *r&inARow == inARow || bits.OnesCount16(uint16(*r)) >= maxRecentRepeats
+}
 
 // repeatGuard recognises calls that bring one conversation no further: lookups
 // it already made and findings it already submitted. The code under review does
